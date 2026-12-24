@@ -6,966 +6,432 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The app used to live at this address: links shared then carry its settings, so they go on to
+      // app/. The names are the keys of src/models/configuration.js.
+      if (
+        'printFile pageRange sourceRotation rotatePage paperSize paperSizeUnit printerType paperRotation90 pageLayout cropMarks cutMarks pdfEdgeMarks sigOrderMarks pageScaling pagePositioning mainForeEdgePaddingPt bindingEdgePaddingPt topEdgePaddingPt bottomEdgePaddingPt sigFormat sigLength customSigLength foreEdgePaddingPt wackySpacing flyleafs sewingMarksEnabled sewingMarkLocation sewingMarksMarginPt sewingMarksAmount sewingMarksTapeWidthPt paperSizeCustomWidth paperSizeCustomHeight'
+          .split(' ')
+          .some((key) => new URLSearchParams(location.search).has(key))
+      ) {
+        location.replace(`app/${location.search}${location.hash}`);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#d6006c" />
+    <title data-i18n="title">Miolo: imposição de PDF para encadernação</title>
     <meta
       name="description"
-      content="Imposição de páginas para encadernação: envie um PDF e baixe as folhas prontas para imprimir, dobrar e costurar."
+      data-i18n-content="description"
+      content="O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois de dobrado. Grátis, no navegador e no Mac."
     />
-    <title>Miolo</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Miolo: imposição de PDF para encadernação" />
+    <meta
+      property="og:description"
+      content="O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois de dobrado. Grátis, no navegador e no Mac."
+    />
     <link rel="icon" type="image/x-icon" href="/miolo/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/miolo/miolo.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap"
-    />
-    <script type="module" crossorigin src="/miolo/assets/index-BAR9RMwT.js"></script>
-    <link rel="stylesheet" crossorigin href="/miolo/assets/index-BDA7mU9M.css">
+    <noscript>
+      <style>
+        .lang {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+    <script type="module" crossorigin src="/miolo/assets/index-CljLZBXj.js"></script>
+    <link rel="modulepreload" crossorigin href="/miolo/assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="/miolo/assets/index-Dp56IEjY.css">
   </head>
 
-  <body data-state="empty">
-    <header class="topbar">
-      <a class="brand" href="./">
-        <svg viewBox="0 0 256 256" aria-hidden="true">
-          <path
-            d="M159.09 176L53.09 176A7 7 0 0 1 53.09 162L159.09 162A7 7 0 0 1 159.09 176Z M53.09 206L159.09 206A7 7 0 0 1 159.09 220L53.09 220A7 7 0 0 1 53.09 206Z M53.09 162L53.09 176A15 15 0 0 0 53.09 206L53.09 220A29 29 0 0 1 53.09 162Z M159.09 132L53.09 132A7 7 0 0 1 53.09 118L159.09 118A7 7 0 0 1 159.09 132Z M53.09 162L159.09 162A7 7 0 0 1 159.09 176L53.09 176A7 7 0 0 1 53.09 162Z M53.09 118L53.09 132A15 15 0 0 0 53.09 162L53.09 176A29 29 0 0 1 53.09 118Z M159.09 88L53.09 88A7 7 0 0 1 53.09 74L159.09 74A7 7 0 0 1 159.09 88Z M53.09 118L159.09 118A7 7 0 0 1 159.09 132L53.09 132A7 7 0 0 1 53.09 118Z M53.09 74L53.09 88A15 15 0 0 0 53.09 118L53.09 132A29 29 0 0 1 53.09 74Z M30.14 164.72A7 7 0 0 1 30.14 173.28A29 29 0 0 1 34.2 169A29 29 0 0 1 30.14 164.72Z M30.14 120.72A7 7 0 0 1 30.14 129.28A29 29 0 0 1 34.2 125A29 29 0 0 1 30.14 120.72Z M38.59 77.89L109.51 36.94A7 7 0 0 1 116.51 49.06L45.59 90.01A7 7 0 0 1 38.59 77.89Z M113.01 36L224.91 36A7 7 0 0 1 224.91 50L113.01 50A7 7 0 0 1 113.01 36Z M228.41 49.06L162.59 87.06A7 7 0 0 1 155.59 74.94L221.41 36.94A7 7 0 0 1 228.41 49.06Z M231.91 43L231.91 175A7 7 0 0 1 217.91 175L217.91 43A7 7 0 0 1 231.91 43Z M228.41 181.06L162.59 219.06A7 7 0 0 1 155.59 206.94L221.41 168.94A7 7 0 0 1 228.41 181.06Z M166.09 81L166.09 213A7 7 0 0 1 152.09 213L152.09 81A7 7 0 0 1 166.09 81Z"
-          />
-        </svg>
-        <span>Miolo</span>
-      </a>
-      <span class="tagline" data-i18n="tagline">Imposição de páginas para encadernação</span>
-      <div class="topbar-end">
-        <span class="privacy">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span data-i18n="privacy_note">Seu PDF não sai do seu computador</span>
-        </span>
-        <div class="lang-switcher" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
-          <button type="button" id="btn-lang-pt" onclick="window.setLanguage('pt')">PT</button>
-          <button type="button" id="btn-lang-en" onclick="window.setLanguage('en')">EN</button>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <svg class="logo" width="94" height="32" viewBox="0 0 94 32" fill="currentColor" aria-hidden="true">
+  <path
+    fill-rule="evenodd"
+    d="M0 16C0 2.168 0.168 2 14 2C27.832 2 28 2.168 28 16C28 29.832 27.832 30 14 30C0.168 30 0 29.832 0 16ZM13.316 7.772L23.12 7.772A0.832 0.832 0 0 1 23.952 8.604L23.952 19.698A0.832 0.832 0 0 1 23.536 20.419L17.13 24.117A0.832 0.832 0 0 1 16.714 24.228L7.654 24.228A3.606 3.606 0 0 1 4.874 18.326A0.749 0.749 0 0 0 4.874 17.372A3.606 3.606 0 0 1 5.851 11.953L12.9 7.883A0.832 0.832 0 0 1 13.316 7.772ZM7.654 13.134L15.882 13.134L15.882 17.017L7.654 17.017A1.942 1.942 0 0 1 7.654 13.134ZM7.654 18.681L15.882 18.681L15.882 22.564L7.654 22.564A1.942 1.942 0 0 1 7.654 18.681ZM17.546 12.782L22.287 10.045L22.287 13.671L17.546 16.408ZM17.546 18.329L22.287 15.592L22.287 19.218L17.546 21.955Z"
+  />
+  <path
+    d="M37.49 22.658C37.49 22.492 37.624 22.358 37.79 22.358H38.752C38.918 22.358 39.052 22.224 39.052 22.058V9.942C39.052 9.776 38.918 9.642 38.752 9.642H37.79C37.624 9.642 37.49 9.508 37.49 9.342V8.622C37.49 8.456 37.624 8.322 37.79 8.322H42.358C42.475 8.322 42.581 8.39 42.63 8.496L46.228 16.29C46.239 16.314 46.263 16.33 46.29 16.33C46.317 16.33 46.341 16.314 46.352 16.29L49.95 8.496C49.999 8.39 50.105 8.322 50.222 8.322H54.746C54.912 8.322 55.046 8.456 55.046 8.622V9.342C55.046 9.508 54.912 9.642 54.746 9.642H53.784C53.618 9.642 53.484 9.776 53.484 9.942V22.058C53.484 22.224 53.618 22.358 53.784 22.358H54.746C54.912 22.358 55.046 22.492 55.046 22.658V23.378C55.046 23.544 54.912 23.678 54.746 23.678H49.142C48.976 23.678 48.842 23.544 48.842 23.378V22.658C48.842 22.492 48.976 22.358 49.142 22.358H50.104C50.27 22.358 50.404 22.224 50.404 22.058V10.962C50.404 10.925 50.374 10.896 50.338 10.896C50.311 10.896 50.287 10.912 50.277 10.937L49.106 13.778L45.791 20.694C45.682 20.921 45.358 20.921 45.249 20.694L41.934 13.778L40.763 10.937C40.753 10.912 40.729 10.896 40.702 10.896C40.666 10.896 40.636 10.925 40.636 10.962V22.058C40.636 22.224 40.77 22.358 40.936 22.358H41.898C42.064 22.358 42.198 22.492 42.198 22.658V23.378C42.198 23.544 42.064 23.678 41.898 23.678H37.79C37.624 23.678 37.49 23.544 37.49 23.378V22.658ZM59.549 10.368C59.007 10.368 58.581 10.214 58.273 9.906C57.98 9.598 57.833 9.195 57.833 8.696V8.586C57.833 8.087 57.98 7.684 58.273 7.376C58.581 7.068 59.007 6.914 59.549 6.914C60.092 6.914 60.51 7.068 60.803 7.376C61.111 7.684 61.265 8.087 61.265 8.586V8.696C61.265 9.195 61.111 9.598 60.803 9.906C60.51 10.214 60.092 10.368 59.549 10.368ZM56.711 22.658C56.711 22.492 56.846 22.358 57.011 22.358H57.819C57.985 22.358 58.119 22.224 58.119 22.058V14.441C58.119 14.299 58.019 14.176 57.879 14.147L56.952 13.959C56.812 13.93 56.711 13.807 56.711 13.665V13.055C56.711 12.912 56.812 12.789 56.951 12.761L60.641 12.004C60.827 11.966 61.001 12.108 61.001 12.298V22.058C61.001 22.224 61.136 22.358 61.301 22.358H62.109C62.275 22.358 62.409 22.492 62.409 22.658V23.378C62.409 23.544 62.275 23.678 62.109 23.678H57.011C56.846 23.678 56.711 23.544 56.711 23.378V22.658ZM69.166 22.49C69.958 22.49 70.544 22.248 70.925 21.764C71.322 21.28 71.519 20.598 71.519 19.718V16.154C71.519 15.274 71.322 14.592 70.925 14.108C70.544 13.624 69.958 13.382 69.166 13.382C68.374 13.382 67.779 13.624 67.383 14.108C67.002 14.592 66.811 15.274 66.811 16.154V19.718C66.811 20.598 67.002 21.28 67.383 21.764C67.779 22.248 68.374 22.49 69.166 22.49ZM69.166 23.942C68.344 23.942 67.596 23.81 66.922 23.546C66.261 23.267 65.69 22.871 65.206 22.358C64.736 21.83 64.37 21.199 64.106 20.466C63.842 19.718 63.71 18.875 63.71 17.936C63.71 16.997 63.842 16.161 64.106 15.428C64.37 14.68 64.736 14.049 65.206 13.536C65.69 13.008 66.261 12.612 66.922 12.348C67.596 12.069 68.344 11.93 69.166 11.93C69.987 11.93 70.727 12.069 71.388 12.348C72.062 12.612 72.634 13.008 73.103 13.536C73.588 14.049 73.962 14.68 74.226 15.428C74.489 16.161 74.621 16.997 74.621 17.936C74.621 18.875 74.489 19.718 74.226 20.466C73.962 21.199 73.588 21.83 73.103 22.358C72.634 22.871 72.062 23.267 71.388 23.546C70.727 23.81 69.987 23.942 69.166 23.942ZM75.945 22.658C75.945 22.492 76.08 22.358 76.245 22.358H77.053C77.219 22.358 77.353 22.224 77.353 22.058V9.469C77.353 9.327 77.253 9.204 77.113 9.175L76.186 8.987C76.046 8.958 75.945 8.835 75.945 8.693V8.083C75.945 7.94 76.046 7.817 76.185 7.789L79.875 7.032C80.061 6.994 80.235 7.136 80.235 7.326V22.058C80.235 22.224 80.37 22.358 80.535 22.358H81.343C81.509 22.358 81.643 22.492 81.643 22.658V23.378C81.643 23.544 81.509 23.678 81.343 23.678H76.245C76.08 23.678 75.945 23.544 75.945 23.378V22.658ZM88.405 22.49C89.197 22.49 89.784 22.248 90.165 21.764C90.561 21.28 90.759 20.598 90.759 19.718V16.154C90.759 15.274 90.561 14.592 90.165 14.108C89.784 13.624 89.197 13.382 88.405 13.382C87.613 13.382 87.019 13.624 86.623 14.108C86.242 14.592 86.051 15.274 86.051 16.154V19.718C86.051 20.598 86.242 21.28 86.623 21.764C87.019 22.248 87.613 22.49 88.405 22.49ZM88.405 23.942C87.584 23.942 86.836 23.81 86.161 23.546C85.501 23.267 84.929 22.871 84.445 22.358C83.976 21.83 83.609 21.199 83.345 20.466C83.081 19.718 82.949 18.875 82.949 17.936C82.949 16.997 83.081 16.161 83.345 15.428C83.609 14.68 83.976 14.049 84.445 13.536C84.929 13.008 85.501 12.612 86.161 12.348C86.836 12.069 87.584 11.93 88.405 11.93C89.227 11.93 89.967 12.069 90.627 12.348C91.302 12.612 91.874 13.008 92.343 13.536C92.827 14.049 93.201 14.68 93.465 15.428C93.729 16.161 93.861 16.997 93.861 17.936C93.861 18.875 93.729 19.718 93.465 20.466C93.201 21.199 92.827 21.83 92.343 22.358C91.874 22.871 91.302 23.267 90.627 23.546C89.967 23.81 89.227 23.942 88.405 23.942Z"
+  />
+</svg>
+
+        <span class="visually-hidden">Miolo</span>
+        <nav class="site-nav" data-i18n-tooltip="nav_label" aria-label="Seções da página">
+          <a href="#como-funciona" data-i18n="nav_how">Como funciona</a>
+          <a href="#encadernacoes" data-i18n="nav_ways">Encadernações</a>
+          <a href="https://github.com/luizfelipermoraes/miolo" data-i18n="nav_code">Código</a>
+        </nav>
+        <div class="lang" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
+          <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
     </header>
 
-    <form id="bookbinder" name="bookbinder" class="app">
-      <main class="stage">
-        <label class="dropzone" id="dropzone">
-  <input type="file" name="input_file" accept=".pdf,application/pdf" id="input_file" />
-
-  <span class="dropzone-empty">
-    <svg class="dropzone-art" viewBox="0 0 220 180" aria-hidden="true">
-      <rect class="art-sheet-shadow" x="44" y="22" width="140" height="150" rx="3" />
-      <rect class="art-sheet" x="38" y="14" width="140" height="150" rx="3" />
-      <g class="art-page">
-        <rect x="46" y="22" width="58" height="63" rx="1.5" />
-        <rect x="112" y="22" width="58" height="63" rx="1.5" />
-        <rect x="46" y="93" width="58" height="63" rx="1.5" />
-        <rect x="112" y="93" width="58" height="63" rx="1.5" />
-      </g>
-      <g class="art-num">
-        <text x="75" y="48" transform="rotate(180 75 48)">5</text>
-        <text x="141" y="48" transform="rotate(180 141 48)">4</text>
-        <text x="75" y="132">8</text>
-        <text x="141" y="132">1</text>
-      </g>
-      <path class="art-fold" d="M108 8v162M30 89h156" />
-    </svg>
-    <strong class="dropzone-title" data-i18n="drop_title">Solte seu PDF aqui</strong>
-    <span class="dropzone-sub" data-i18n="drop_sub"
-      >Escolha o formato nas configurações e baixe a imposição pronta para imprimir.</span
-    >
-    <span class="btn btn-secondary" aria-hidden="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" />
-      </svg>
-      <span data-i18n="drop_button">Escolher PDF</span>
-    </span>
-    <span class="dropzone-error" id="file_error" role="alert"></span>
-    <span class="dropzone-setup" id="setup_summary"></span>
-  </span>
-
-  <span class="dropzone-file">
-    <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z" />
-      <path d="M14 3v5h5" />
-    </svg>
-    <span class="file-text">
-      <strong id="file_name"></strong>
-      <span id="file_meta"></span>
-    </span>
-    <span class="file-change" data-i18n="file_change">Trocar arquivo</span>
-  </span>
-</label>
-
-<div class="results">
-  <section class="summary" aria-labelledby="summary_title">
-    <h2 class="section-title" id="summary_title" data-i18n="summary_title">
-      Seu livro em cadernos
-    </h2>
-    <p class="callout callout-warn" id="summary_warning" hidden></p>
-    <figure class="bookblock">
-      <div class="bookblock-row" id="sig_visual" aria-hidden="true"></div>
-      <figcaption>
-        <span data-i18n="sig_arrangement">Folhas em cada caderno</span>
-        <span id="sig_arrange"></span>
-      </figcaption>
-    </figure>
-    <dl class="stats" aria-live="polite">
-      <div>
-        <dt data-i18n="total_sheets">Folhas</dt>
-        <dd id="total_sheets"></dd>
-      </div>
-      <div>
-        <dt data-i18n="num_signatures">Cadernos</dt>
-        <dd id="sig_count"></dd>
-      </div>
-      <div>
-        <dt data-i18n="total_pages">Páginas impressas</dt>
-        <dd id="total_pages"></dd>
-      </div>
-      <div>
-        <dt data-i18n="processed_pages">Páginas do PDF</dt>
-        <dd id="page_count"></dd>
-      </div>
-    </dl>
-  </section>
-
-  <section class="sheet-view" aria-labelledby="sheet_view_title">
-    <h2 class="section-title" id="sheet_view_title" data-i18n="sheet_view_title">
-      Página na folha
-    </h2>
-    <div class="sheet-layout" id="show_layout_info">
-      <div class="sheet-figure" id="sheet_diagram"></div>
-      <div class="sheet-info">
-        <p class="sheet-summary" id="sheet_summary"></p>
-        <p class="callout callout-warn" id="sheet_scale_warning" hidden></p>
-        <details class="sheet-details">
-          <summary data-i18n="sheet_details">Medidas</summary>
-          <dl class="sheet-legend" id="layout_margin_info">
-            <div>
-              <dt data-i18n="layout">Grade da folha</dt>
-              <dd id="page_grid_layout"></dd>
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div class="hero-text">
+            <h1 data-i18n="hero_title">Imposição de PDF<br />para encadernação</h1>
+            <p class="text" data-i18n="hero_text">
+              O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois
+              de dobrado.
+            </p>
+            <div class="actions">
+              <a class="btn btn-on-magenta" href="app/" data-i18n="open_browser"
+                >Abrir no navegador</a
+              >
+              <a
+                class="btn btn-outline"
+                href="https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.33"
+                  aria-hidden="true"
+                >
+                  <path d="M8 2V10.2M4.4 6.8L8 10.4L11.6 6.8M2.5 13.7H13.5" />
+                </svg>
+                <span data-i18n="download_mac">Baixar para Mac</span>
+              </a>
             </div>
-            <div>
-              <dt>
-                <i class="swatch swatch-paper"></i
-                ><span data-i18n="max_page_size">Espaço por página</span>
-              </dt>
-              <dd id="page_grid_dimensions"></dd>
-            </div>
-            <div>
-              <dt><i class="swatch swatch-pdf"></i><span data-i18n="source">PDF original</span></dt>
-              <dd id="pdf_source_dimensions"></dd>
-            </div>
-            <div>
-              <dt><i class="swatch swatch-pdf"></i><span data-i18n="on_page">Na folha</span></dt>
-              <dd id="pdf_page_dimensions"></dd>
-            </div>
-            <div>
-              <dt data-i18n="scaling">Escala</dt>
-              <dd id="pdf_scale_dimensions"></dd>
-            </div>
-            <div>
-              <dt data-i18n="rotated">Rotacionada</dt>
-              <dd id="pdf_page_rotation_info"></dd>
-            </div>
-            <div class="span-2">
-              <dt data-i18n="offset">Deslocamento</dt>
-              <dd id="pdf_offset_dimensions"></dd>
-            </div>
-          </dl>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="print-guide" id="print_guide" aria-labelledby="print_guide_title" hidden>
-    <h2 class="section-title" id="print_guide_title" data-i18n="print_guide_title">
-      Para imprimir
-    </h2>
-    <ol class="print-steps" id="print_steps"></ol>
-  </section>
-
-  <div class="preview-head" id="preview_head" hidden>
-    <p class="preview-caption" id="preview_caption"></p>
-    <button type="button" class="link-btn" id="preview_close" data-i18n="preview_close">
-      Fechar prévia
-    </button>
-  </div>
-  <iframe
-    id="pdf"
-    title="Pré-visualização"
-    data-i18n-title="preview_frame_title"
-    style="display: none"
-  ></iframe>
-</div>
-
-<div class="actionbar">
-  <div class="actionbar-meta">
-    <p class="actionbar-summary" id="action_summary" aria-hidden="true"></p>
-    <button type="button" class="link-btn" id="go_settings" data-i18n="go_settings">Ajustes</button>
-  </div>
-  <p class="actionbar-note" id="action_note" data-i18n="download_note" aria-live="polite">
-    Você recebe um .zip com os arquivos prontos para imprimir.
-  </p>
-  <button
-    type="button"
-    name="preview"
-    id="preview"
-    class="btn btn-ghost"
-    disabled
-    data-i18n-title="btn_preview_tooltip"
-  >
-    <svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-    <span class="spinner" aria-hidden="true"></span>
-    <span data-i18n="btn_preview">Pré-visualizar</span>
-  </button>
-  <button type="button" name="generate" id="generate" class="btn btn-primary" disabled>
-    <svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
-    </svg>
-    <svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
-    <span class="spinner" aria-hidden="true"></span>
-    <span data-i18n="btn_generate">Baixar imposição</span>
-  </button>
-</div>
-
-        <p class="credit" data-i18n="credit">
-          Este app é um fork do bookbinder-js, criado por momijizukamori e colaboradores a partir do
-          Bookbinder original.
-        </p>
-      </main>
-
-      <aside class="inspector" data-i18n-tooltip="settings_label" aria-label="Configurações">
-        <section class="presets" aria-labelledby="presets_title">
-  <div class="presets-head">
-    <h2 class="presets-title" id="presets_title" data-i18n="presets_title">Predefinições</h2>
-    <button type="button" class="link-btn" id="preset_new" data-i18n="preset_save">
-      Salvar atual
-    </button>
-  </div>
-  <div class="preset-form" id="preset_form" hidden>
-    <input
-      type="text"
-      id="preset_name"
-      class="preset-name"
-      maxlength="60"
-      autocomplete="off"
-      data-i18n-tooltip="preset_name_label"
-      aria-label="Nome da predefinição"
-    />
-    <button type="button" class="btn btn-secondary" id="preset_confirm" data-i18n="preset_confirm">
-      Salvar
-    </button>
-    <button type="button" class="link-btn" id="preset_cancel" data-i18n="preset_cancel">
-      Cancelar
-    </button>
-  </div>
-  <ul class="preset-list" id="preset_list"></ul>
-  <p class="hint" id="presets_empty" data-i18n="presets_empty">
-    Salve as configurações que você mais usa para trocar de formato com um clique.
-  </p>
-</section>
-
-        <details class="panel" id="sig_format" open>
-  <summary><span data-i18n="sig_format_title">Encadernação</span></summary>
-  <div class="panel-body">
-    <div
-      class="choices"
-      role="radiogroup"
-      aria-label="Encadernação"
-      data-i18n-tooltip="sig_format_title"
-    >
-      <label class="choice" for="booklet">
-        <input type="radio" id="booklet" name="sig_format" value="booklet" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="booklet">Livreto</span>
-          <span class="choice-desc" data-i18n="booklet_desc"
-            >Um único caderno dobrado ao meio. Ideal para zines e grampo.</span
-          >
-        </span>
-      </label>
-
-      <label class="choice" for="standardsig">
-        <input type="radio" id="standardsig" name="sig_format" value="standardsig" checked />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="standard_sig">Cadernos</span>
-          <span class="choice-desc" data-i18n="standard_sig_desc"
-            >Vários cadernos do mesmo tamanho, costurados juntos.</span
-          >
-          <span class="choice-extra">
-            <span class="field-unit">
-              <input
-                type="number"
-                value="8"
-                min="1"
-                name="sig_length"
-                aria-describedby="sig_length_hint"
-              />
-              <span id="sig_length_hint" data-i18n="sig_length_tooltip">folhas por caderno</span>
-            </span>
-          </span>
-        </span>
-      </label>
-
-      <label class="choice" for="customsig">
-        <input type="radio" id="customsig" name="sig_format" value="customsig" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="custom_sig">Cadernos personalizados</span>
-          <span class="choice-desc" data-i18n="custom_sig_desc"
-            >Você define quantas folhas vão em cada caderno.</span
-          >
-          <span class="choice-extra">
-            <input
-              type="text"
-              name="custom_sig"
-              placeholder="10, 10, 8"
-              aria-describedby="custom_sig_hint"
-            />
-            <small class="hint" id="custom_sig_hint" data-i18n="custom_sig_tooltip"
-              >Folhas por caderno, separadas por vírgula.</small
-            >
-          </span>
-        </span>
-      </label>
-
-      <label class="choice" for="perfect">
-        <input type="radio" id="perfect" name="sig_format" value="perfect" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="perfectbound">Lombada quadrada</span>
-          <span class="choice-desc" data-i18n="perfectbound_desc"
-            >Folhas soltas, coladas na lombada.</span
-          >
-        </span>
-      </label>
-    </div>
-
-    <details class="nested wacky" id="single_sheet">
-  <summary data-i18n="wacky_small_layouts">Folha única: zines e miniaturas</summary>
-  <div class="more-body">
-    <p class="callout" data-i18n="wacky_warn">
-      Cada folha impressa vira um ou mais livrinhos. Valem só as opções de papel, impressão e
-      páginas.
-    </p>
-
-    <div
-      class="choices choices-compact"
-      role="radiogroup"
-      aria-label="Folha única: zines e miniaturas"
-      data-i18n-tooltip="wacky_small_layouts"
-    >
-      <div class="choice-wrap">
-        <label class="choice" for="8_zine">
-          <input type="radio" id="8_zine" name="sig_format" value="8_zine" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_8_zine">Zine de folha única</span>
-            <span class="choice-desc" data-i18n="sig_8_zine_small"
-              >8 por face, impressa de um lado só, sem cortes</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p>
-            <span data-i18n="inst_8_zine"></span>
-            <a
-              href="https://www.quarantinepubliclibrary.com/tutorial"
-              target="_blank"
-              rel="noopener"
-              >quarantinepubliclibrary.com/tutorial</a
-            >
-          </p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="1_3rd">
-          <input type="radio" id="1_3rd" name="sig_format" value="1_3rd" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_1_3rd">Terços</span>
-            <span class="choice-desc" data-i18n="sig_1_3rd_small"
-              >6 por face, cadernos de 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p data-i18n="inst_1_3rd_p1"></p>
-          <p data-i18n="inst_1_3rd_p2"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="A7_2_16s">
-          <input type="radio" id="A7_2_16s" name="sig_format" value="A7_2_16s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a7">Petite</span>
-            <span class="choice-desc" data-i18n="sig_a7_small"
-              >16 por face, 2 cadernos de 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <img class="diagram" src="/miolo/img/2_sig_4x4_diagram.png" alt="" />
-          <p data-i18n="inst_a7"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a_3_6s">
-          <input type="radio" id="a_3_6s" name="sig_format" value="a_3_6s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a3">Pequeno</span>
-            <span class="choice-desc" data-i18n="sig_a3_small"
-              >18 por face, 3 linhas de cadernos de 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="test_print_warn"></p>
-          <p data-i18n="inst_a3_p1"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a9_3_3_4">
-          <input type="radio" id="a9_3_3_4" name="sig_format" value="a9_3_3_4" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a9">Pequenino</span>
-            <span class="choice-desc" data-i18n="sig_a9_small"
-              >20 por face, cadernos de 3, 3 e 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <img class="diagram" src="/miolo/img/3_3_4_diagram.png" alt="" />
-          <p data-i18n="inst_a9"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a_4_8s">
-          <input type="radio" id="a_4_8s" name="sig_format" value="a_4_8s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a4">Minúsculo</span>
-            <span class="choice-desc" data-i18n="sig_a4_small"
-              >32 por face, 4 linhas de cadernos de 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="test_print_warn"></p>
-          <p data-i18n="inst_a4_p1"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a10_6_10s">
-          <input type="radio" id="a10_6_10s" name="sig_format" value="a10_6_10s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a10">Mini</span>
-            <span class="choice-desc" data-i18n="sig_a10_small"
-              >60 por face, 6 linhas de cadernos de 2 e 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="inst_a10_p1"></p>
-          <img class="diagram" src="/miolo/img/6_10s_diagram.png" alt="" />
-          <p data-i18n="inst_a10_p2"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <label class="field">
-        <span class="field-label" data-i18n="wacky_fore_edge">Margem de corte</span>
-        <span class="field-unit">
-          <input type="number" id="fore_edge_padding_pt" name="fore_edge_padding_pt" step="any" />
-          <span class="unit-label">mm</span>
-        </span>
-      </label>
-      <div class="field">
-        <span class="field-label" data-i18n="wacky_spacing">Distribuição</span>
-        <div
-          class="seg"
-          role="radiogroup"
-          aria-label="Distribuição"
-          data-i18n-tooltip="wacky_spacing"
-        >
-          <label
-            ><input
-              type="radio"
-              id="wacky_pack"
-              name="wacky_spacing"
-              value="wacky_pack"
-              checked
-            /><span data-i18n="wacky_pack">Juntas</span></label
-          >
-          <label
-            ><input type="radio" id="wacky_gap" name="wacky_spacing" value="wacky_gap" /><span
-              data-i18n="wacky_gap"
-              >Espaçadas</span
-            ></label
-          >
-        </div>
-      </div>
-    </div>
-  </div>
-</details>
-
-
-    <details class="note">
-      <summary data-i18n="calc_sig_lengths_title">Como contar folhas por caderno</summary>
-      <p data-i18n="calc_sig_lengths_p">
-        O tamanho de um caderno é o número de folhas inteiras de papel que ele leva. No fólio, cada
-        folha tem uma dobra, então você perfura tantas dobras quantas forem as folhas. No quarto,
-        são duas dobras por folha; no oitavo, quatro; no 16º, oito. Calcule o tamanho dos cadernos
-        com isso em mente.
-      </p>
-    </details>
-  </div>
-</details>
-
-        <details class="panel" id="printer_info" open>
-  <summary><span data-i18n="printer_title">Papel e impressora</span></summary>
-  <div class="panel-body">
-    <label class="field" for="paper_size">
-      <span class="field-label" data-i18n="paper_size">Tamanho do papel</span>
-      <select name="paper_size" id="paper_size"></select>
-    </label>
-
-    <div class="field">
-      <span class="field-label" data-i18n="printer_type">Impressão</span>
-      <div class="seg" role="radiogroup" aria-label="Impressão" data-i18n-tooltip="printer_type">
-        <label
-          ><input type="radio" name="printer_type" value="duplex" /><span data-i18n="type_duplex"
-            >Frente e verso</span
-          ></label
-        >
-        <label
-          ><input type="radio" name="printer_type" value="single" /><span data-i18n="type_single"
-            >Uma face</span
-          ></label
-        >
-      </div>
-      <small class="hint" data-i18n="duplex_tooltip"
-        >Frente e verso gera um arquivo só, alternando frente e verso. Uma face separa frentes e
-        versos em dois arquivos.</small
-      >
-    </div>
-
-    <details class="more">
-      <summary data-i18n="more_paper_options">Mais opções de papel</summary>
-      <div class="more-body">
-        <label class="field" for="paper_size_unit">
-          <span class="field-label" data-i18n="paper_size_unit">Unidade de medida</span>
-          <select name="paper_size_unit" id="paper_size_unit">
-            <option data-i18n="unit_mm" value="mm">Milímetros</option>
-            <option data-i18n="unit_pt" value="pt">Pontos</option>
-            <option data-i18n="unit_in" value="in">Polegadas</option>
-            <option data-i18n="unit_cm" value="cm">Centímetros</option>
-          </select>
-        </label>
-
-        <div class="field">
-          <span class="field-label"
-            ><span data-i18n="dimensions_custom">Tamanho personalizado</span> (<span
-              class="unit-label"
-              >mm</span
-            >)</span
-          >
-          <div class="pair">
-            <input
-              type="number"
-              id="paper_size_custom_width"
-              name="paper_size_custom_width"
-              step="any"
-              data-i18n-placeholder="width"
-              placeholder="Largura"
-            />
-            <span aria-hidden="true">×</span>
-            <input
-              type="number"
-              id="paper_size_custom_height"
-              name="paper_size_custom_height"
-              step="any"
-              data-i18n-placeholder="height"
-              placeholder="Altura"
-            />
+            <p class="small" data-i18n="hero_note">
+              Grátis e de código aberto.<span class="wide"> No Mac, macOS 12 ou mais novo.</span>
+            </p>
           </div>
-          <small class="hint" data-i18n="custom_tooltip">
-            Preencha largura e altura para a opção Personalizado aparecer na lista de papéis.
-          </small>
-        </div>
-
-        <label class="toggle">
-          <span>
-            <span data-i18n="rotate_paper_90">Papel deitado (paisagem)</span>
-            <small class="hint" data-i18n="rotate_paper_tooltip"
-              >O layout é o mesmo, mas as proporções mudam.</small
-            >
-          </span>
-          <input type="checkbox" class="switch" name="paper_rotation_90" id="paper_rotation_90" />
-        </label>
-
-        <label class="toggle">
-          <span>
-            <span data-i18n="alternate_page_rotation">Virar pela borda longa</span>
-            <small class="hint" data-i18n="alternate_page_rotation_hint"
-              >Alterna a rotação das páginas entre frente e verso.</small
-            >
-          </span>
-          <input type="checkbox" class="switch" name="rotate_page" />
-        </label>
-      </div>
-    </details>
-  </div>
-</details>
-
-        <details class="panel classic-only" open>
-  <summary><span data-i18n="page_layout_title">Dobra e margens</span></summary>
-  <div class="panel-body">
-    <div class="field">
-      <span class="field-label" data-i18n="layout_style">Páginas por face da folha</span>
-      <div
-        class="seg seg-4"
-        role="radiogroup"
-        aria-label="Páginas por face da folha"
-        data-i18n-tooltip="layout_style"
-      >
-        <label
-          ><input type="radio" name="pagelayout" value="folio" /><span
-            ><b>2</b><small data-i18n="layout_folio">Fólio</small></span
-          ></label
-        >
-        <label
-          ><input type="radio" name="pagelayout" value="quarto" /><span
-            ><b>4</b><small data-i18n="layout_quarto">Quarto</small></span
-          ></label
-        >
-        <label
-          ><input type="radio" name="pagelayout" value="octavo" /><span
-            ><b>8</b><small data-i18n="layout_octavo">Oitavo</small></span
-          ></label
-        >
-        <label
-          ><input type="radio" name="pagelayout" value="sextodecimo" /><span
-            ><b>16</b><small data-i18n="layout_sextodecimo">16º</small></span
-          ></label
-        >
-      </div>
-    </div>
-
-    <details class="note">
-      <summary data-i18n="folding_instructions_title">Como dobrar quarto e oitavo</summary>
-      <p data-i18n="folding_p1"></p>
-      <p>
-        <span data-i18n="folding_p2_1"></span>
-        <span data-i18n="folding_p2_quarto"></span>
-        <span data-i18n="folding_p2_octavo"></span>
-      </p>
-    </details>
-
-    <div id="book_size">
-      <div class="grid-2">
-        <label class="field" for="page_scaling">
-          <span class="field-label" data-i18n="page_scaling">Escala</span>
-          <select name="page_scaling" id="page_scaling">
-            <option value="centered" data-i18n="scale_centered">Original</option>
-            <option value="lockratio" selected data-i18n="scale_lockratio">Manter proporção</option>
-            <option value="stretch" data-i18n="scale_stretch">Esticar</option>
-          </select>
-        </label>
-        <label class="field" for="page_positioning">
-          <span class="field-label" data-i18n="page_positioning">Posição</span>
-          <select name="page_positioning" id="page_positioning">
-            <option value="centered" selected data-i18n="pos_centered">Centralizada</option>
-            <option value="binding_aligned" data-i18n="pos_aligned">Junto à lombada</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="field">
-        <span class="field-label"
-          ><span data-i18n="margins_title">Margens extras</span> (<span class="unit-label">mm</span
-          >)</span
-        >
-        <div class="margin-box">
-          <label class="m-top">
-            <input type="number" id="top_edge_padding_pt" name="top_edge_padding_pt" step="any" />
-            <span data-i18n="top_margin">Superior</span>
-          </label>
-          <label class="m-binding">
-            <input
-              type="number"
-              id="binding_edge_padding_pt"
-              name="binding_edge_padding_pt"
-              step="any"
+          <picture class="pile">
+            <source
+              media="(max-width: 760px)"
+              srcset="/miolo/assets/pile-phone-xZnvYVQ_.svg"
+              width="342"
+              height="395"
             />
-            <span data-i18n="binding_margin">Lombada</span>
-          </label>
-          <span class="m-page" aria-hidden="true"></span>
-          <label class="m-fore">
-            <input
-              type="number"
-              id="main_fore_edge_padding_pt"
-              name="main_fore_edge_padding_pt"
-              step="any"
+            <img
+              src="/miolo/assets/pile-Bj_lG0LD.svg"
+              width="640"
+              height="801"
+              data-i18n-alt="hero_alt"
+              alt="Pilha de cadernos brancos, com um rosa saindo para a esquerda."
             />
-            <span data-i18n="fore_edge_margin">Corte</span>
-          </label>
-          <label class="m-bottom">
-            <input
-              type="number"
-              id="bottom_edge_padding_pt"
-              name="bottom_edge_padding_pt"
-              step="any"
+          </picture>
+        </div>
+      </section>
+
+      <section class="app">
+        <div class="wrap">
+          <div class="app-text">
+            <h2 data-i18n="app_title">Veja as folhas antes <br />de gastar papel</h2>
+            <p class="text" data-i18n="app_text">
+              O Miolo desenha a frente e o verso de cada folha, com a dobra e os números das
+              páginas.<span class="wide">
+                Se os cadernos não derem para o livro inteiro, o app avisa antes de você
+                baixar.</span
+              >
+            </p>
+          </div>
+          <picture>
+            <source
+              media="(max-width: 760px) and (prefers-color-scheme: dark)"
+              srcset="/miolo/assets/app-celular-escuro-p2HTwbMK.webp"
+              width="390"
+              height="844"
             />
-            <span data-i18n="bottom_margin">Inferior</span>
-          </label>
+            <source
+              media="(max-width: 760px)"
+              srcset="/miolo/assets/app-celular-claro-DlxZXHM4.webp"
+              width="390"
+              height="844"
+            />
+            <source
+              media="(prefers-color-scheme: dark)"
+              srcset="/miolo/assets/app-escuro-Cpvp4aY1.webp"
+              width="1440"
+              height="900"
+            />
+            <img
+              class="app-window"
+              src="/miolo/assets/app-claro-DvQ9Ja8R.webp"
+              width="1440"
+              height="900"
+              data-i18n-alt="app_alt"
+              alt="O Miolo com Dom Casmurro aberto: a pilha de cadernos e a frente e o verso de cada folha, com as páginas no lugar."
+            />
+          </picture>
         </div>
-        <small class="hint" data-i18n="white_space_help"
-          >Relativas ao documento original. 1 pt = 1/72 pol.</small
-        >
-      </div>
-    </div>
-  </div>
-</details>
+      </section>
 
-        <details class="panel">
-  <summary><span data-i18n="file_info_title">Páginas e arquivos</span></summary>
-  <div class="panel-body">
-    <label class="field" for="page_range">
-      <span class="field-label" data-i18n="page_range">Intervalo de páginas</span>
-      <input
-        type="text"
-        name="page_range"
-        id="page_range"
-        data-i18n-placeholder="page_range_placeholder"
-        placeholder="Todas as páginas"
-        aria-describedby="page_range_help"
-      />
-      <small class="hint" id="page_range_help" data-i18n="page_range_help"
-        >Opcional. Ex.: 1-8 ou 1,3,5-7.</small
-      >
-    </label>
-
-    <label class="field">
-      <span class="field-label" data-i18n="add_flyleafs">Folhas de guarda</span>
-      <span class="field-unit">
-        <input type="number" name="flyleafs" value="1" min="0" aria-describedby="flyleafs_help" />
-        <span data-i18n="sheets_unit">folhas</span>
-      </span>
-      <small class="hint" id="flyleafs_help" data-i18n="flyleafs_tooltip"
-        >Folhas em branco no começo e no fim do livro.</small
-      >
-    </label>
-
-    <label class="field" for="print_file">
-      <span class="field-label" data-i18n="generated_files">O que baixar</span>
-      <select name="print_file" id="print_file">
-        <option value="aggregated" data-i18n="gen_aggregated">Só o arquivo completo</option>
-        <option value="both" selected data-i18n="gen_both">
-          Arquivo completo + um por caderno
-        </option>
-        <option value="signatures" data-i18n="gen_signatures">Só os arquivos por caderno</option>
-      </select>
-    </label>
-
-    <p class="callout" data-i18n="file_warning">
-      A página 1 do PDF sai sempre à direita. A primeira página dupla impressa é 2–3: pares à
-      esquerda, ímpares à direita.
-    </p>
-  </div>
-</details>
-
-        <details class="panel">
-  <summary><span data-i18n="source_manip_title">Orientação do conteúdo</span></summary>
-  <div class="panel-body">
-    <label class="field" for="source_rotation">
-      <span class="field-label" data-i18n="source_rotation_style">Rotação das páginas</span>
-      <select name="source_rotation" id="source_rotation">
-        <option id="none" value="none" selected="selected" data-i18n="rot_none">Sem rotação</option>
-        <option id="90cw" value="90cw" data-i18n="rot_90cw">90° horário</option>
-        <option id="90ccw" value="90ccw" data-i18n="rot_90ccw">90° anti-horário</option>
-        <option id="out_binding" value="out_binding" data-i18n="rot_out_binding">
-          Ímpares horário, pares anti-horário
-        </option>
-        <option id="in_binding" value="in_binding" data-i18n="rot_in_binding">
-          Ímpares anti-horário, pares horário
-        </option>
-      </select>
-    </label>
-
-    <div id="none_example" class="source_rotation_example example">
-      <img src="/miolo/img/noRotationDiagram.png" alt="" />
-      <p data-i18n="rot_desc_none"></p>
-    </div>
-    <div id="90cw_example" class="source_rotation_example example">
-      <img src="/miolo/img/90cwDiagram.png" alt="" />
-      <p data-i18n="rot_desc_90cw"></p>
-    </div>
-    <div id="90ccw_example" class="source_rotation_example example">
-      <img src="/miolo/img/90ccwDiagram.png" alt="" />
-      <p data-i18n="rot_desc_90ccw"></p>
-    </div>
-    <div id="out_binding_example" class="source_rotation_example example">
-      <img src="/miolo/img/bottomBindingDiagram.png" alt="" />
-      <p data-i18n="rot_desc_out"></p>
-    </div>
-    <div id="in_binding_example" class="source_rotation_example example">
-      <img src="/miolo/img/topBindingDiagram.png" alt="" />
-      <p data-i18n="rot_desc_in"></p>
-    </div>
-  </div>
-</details>
-
-        <details class="panel classic-only">
-  <summary><span data-i18n="pdf_markup_title">Marcas de impressão</span></summary>
-  <div class="panel-body">
-    <label class="toggle">
-      <span>
-        <span data-i18n="add_foldlines">Linhas de dobra</span>
-        <small class="hint" data-i18n="foldlines_tooltip"
-          >Ordenadas da mais grossa para a mais fina.</small
-        >
-      </span>
-      <input type="checkbox" class="switch" name="cropmarks" />
-    </label>
-    <label class="toggle">
-      <span>
-        <span data-i18n="add_cutlines">Linhas de corte</span>
-        <small class="hint" data-i18n="cutlines_tooltip">Guias para refilar.</small>
-      </span>
-      <input type="checkbox" class="switch" name="cutmarks" />
-    </label>
-    <label class="toggle">
-      <span>
-        <span data-i18n="add_pdf_bounds">Limites do PDF na lombada</span>
-        <small class="hint" data-i18n="bounds_tooltip"
-          >Marca topo e base do PDF no fólio externo de cada caderno.</small
-        >
-      </span>
-      <input type="checkbox" class="switch" name="pdf_edge_marks" />
-    </label>
-    <label class="toggle">
-      <span>
-        <span data-i18n="add_sig_order">Ordem dos cadernos na lombada</span>
-        <small class="hint" data-i18n="sig_order_tooltip"
-          >Traços escalonados mostram a sequência dos cadernos.</small
-        >
-      </span>
-      <input type="checkbox" class="switch" name="sig_order_marks" />
-    </label>
-    <label class="toggle">
-      <span data-i18n="add_sewing_marks">Marcas de costura</span>
-      <input
-        type="checkbox"
-        class="switch"
-        id="add_sewing_marks_checkbox"
-        name="add_sewing_marks_checkbox"
-      />
-    </label>
-
-    <details class="nested" id="sewing_marks_details">
-      <summary data-i18n="sewing_marks_details">Ajustes da costura</summary>
-      <div class="more-body">
-        <label class="field" for="sewing_mark_locations">
-          <span class="field-label" data-i18n="draw_marks_on">Onde marcar</span>
-          <select name="sewing_mark_locations" id="sewing_mark_locations">
-            <option value="all" selected="selected" data-i18n="draw_all">
-              Centro de cada fólio
-            </option>
-            <option value="only_out" data-i18n="draw_out">Só na lombada</option>
-            <option value="only_in" data-i18n="draw_in">Só no centro do caderno</option>
-            <option value="in_n_out" data-i18n="draw_in_out">Lombada e centro do caderno</option>
-          </select>
-        </label>
-        <div class="grid-3">
-          <label class="field">
-            <span class="field-label" data-i18n="sewing_margin">Margem (A)</span>
-            <span class="field-unit">
-              <input
-                type="number"
-                id="sewing_marks_margin_pt"
-                name="sewing_marks_margin_pt"
-                step="any"
-              />
-              <span class="unit-label">mm</span>
-            </span>
-          </label>
-          <label class="field">
-            <span class="field-label" data-i18n="sewing_amount">Pontos (B)</span>
-            <input type="number" id="sewing_marks_amount" name="sewing_marks_amount" />
-          </label>
-          <label class="field">
-            <span class="field-label" data-i18n="sewing_tape_width">Fita (C)</span>
-            <span class="field-unit">
-              <input
-                type="number"
-                id="sewing_marks_tape_width_pt"
-                name="sewing_marks_tape_width_pt"
-                step="any"
-              />
-              <span class="unit-label">mm</span>
-            </span>
-          </label>
+      <section class="how" id="como-funciona">
+        <div class="wrap">
+          <h2 data-i18n="how_title">Como funciona</h2>
+          <ol class="steps">
+            <li>
+              <div class="step-art">
+                <img
+                  class="step-open"
+                  src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='250'%20height='167'%20viewBox='0%200%20250%20167'%3e%3cdefs%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-sh'%20x1='187.5'%20y1='0'%20x2='250'%20y2='0'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%2317181A'%20stop-opacity='0.05600000000000001'/%3e%3cstop%20offset='1'%20stop-color='%2317181A'%20stop-opacity='0.008'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-head4'%20x1='217.5'%20y1='126.5'%20x2='232.1'%20y2='155.7'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23e0e3e6'/%3e%3cstop%20offset='1'%20stop-color='%23d8dcdf'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-fold'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3e%3cstop%20offset='0'%20stop-color='%23F3F4F5'/%3e%3cstop%20offset='0.55'%20stop-color='%23F3F4F5'/%3e%3cstop%20offset='1'%20stop-color='%23EAECEE'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-head3'%20x1='217.5'%20y1='89.5'%20x2='232.3'%20y2='119.1'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23e0e3e6'/%3e%3cstop%20offset='1'%20stop-color='%23d8dcdf'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-head2'%20x1='217.5'%20y1='53'%20x2='232.1'%20y2='82.2'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23e0e3e6'/%3e%3cstop%20offset='1'%20stop-color='%23d8dcdf'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-top1'%20x1='0'%20y1='16'%20x2='0'%20y2='4.13'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23F8F9F9'/%3e%3cstop%20offset='1'%20stop-color='%23F8F9F9'/%3e%3c/linearGradient%3e%3clinearGradient%20id='mbb-4-0-0-1-0-250-190-head1'%20x1='217.5'%20y1='16'%20x2='232.3'%20y2='45.6'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23e0e3e6'/%3e%3cstop%20offset='1'%20stop-color='%23d8dcdf'/%3e%3c/linearGradient%3e%3c/defs%3e%3cpath%20d='M6%20157V163Q7%20166.2%2016%20166.2H214.31Q222.31%20166.2%20230.31%20162.2L243.69%20155.51Q248.69%20153.01%20241.69%20153.01H212.5Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-sh)'/%3e%3cg%20data-sig='4'%3e%3cpath%20d='M211.5%20127.5L217.5%20125.7L241.25%20113.83V151.13L217.5%20163L211.5%20162Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-head4)'/%3e%3cpath%20d='M5%20126.5H217.5C214%20126.5%20212.5%20135.26%20212.5%20144.75C212.5%20154.24%20214%20163%20217.5%20163H5C1.5%20163%200%20154.24%200%20144.75C0%20135.26%201.5%20126.5%205%20126.5Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-fold)'/%3e%3cpath%20d='M2.75%20162.6Q5%20162%2010%20162H217.5L230.33%20156.59L217.5%20163H5Z'%20fill='%23D3D7DB'/%3e%3c/g%3e%3cg%20data-sig='3'%3e%3cpath%20d='M211.5%2090.5L217.5%2088.7L241.25%2076.83V114.63L217.5%20126.5L211.5%20125.5Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-head3)'/%3e%3cpath%20d='M5%2089.5H217.5C214%2089.5%20212.5%2098.38%20212.5%20108C212.5%20117.62%20214%20126.5%20217.5%20126.5H5C1.5%20126.5%200%20117.62%200%20108C0%2098.38%201.5%2089.5%205%2089.5Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-fold)'/%3e%3cpath%20d='M2.75%20126.1Q5%20125.5%2010%20125.5H217.5L230.33%20120.09L217.5%20126.5H5Z'%20fill='%23D3D7DB'/%3e%3c/g%3e%3cg%20data-sig='2'%3e%3cpath%20d='M211.5%2054L217.5%2052.2L241.25%2040.33V77.63L217.5%2089.5L211.5%2088.5Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-head2)'/%3e%3cpath%20d='M5%2053H217.5C214%2053%20212.5%2061.76%20212.5%2071.25C212.5%2080.74%20214%2089.5%20217.5%2089.5H5C1.5%2089.5%200%2080.74%200%2071.25C0%2061.76%201.5%2053%205%2053Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-fold)'/%3e%3cpath%20d='M2.75%2089.1Q5%2088.5%2010%2088.5H217.5L230.33%2083.09L217.5%2089.5H5Z'%20fill='%23D3D7DB'/%3e%3c/g%3e%3cg%20data-sig='1'%3e%3cpath%20d='M5%2017V16L28.75%204.13H241.25L217.5%2016V17Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-top1)'/%3e%3cpath%20d='M211.5%2017L217.5%2016L241.25%204.13V41.13L217.5%2053L211.5%2052Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-head1)'/%3e%3cpath%20d='M5%2016H217.5C214%2016%20212.5%2024.88%20212.5%2034.5C212.5%2044.12%20214%2053%20217.5%2053H5C1.5%2053%200%2044.12%200%2034.5C0%2024.88%201.5%2016%205%2016Z'%20fill='url(%23mbb-4-0-0-1-0-250-190-fold)'/%3e%3cpath%20d='M2.75%2052.6Q5%2052%2010%2052H217.5L230.33%2046.59L217.5%2053H5Z'%20fill='%23D3D7DB'/%3e%3c/g%3e%3c/svg%3e"
+                  width="250"
+                  height="167"
+                  loading="lazy"
+                  data-i18n-alt="step_open_alt"
+                  alt="Pilha de quatro cadernos em cinza claro."
+                />
+              </div>
+              <h3 data-i18n="step_open">Abra o PDF</h3>
+              <p data-i18n="step_open_text">
+                O arquivo não sai do seu <span class="wide">computador</span
+                ><span class="phone">aparelho</span>, porque é nele que o Miolo roda.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <div class="sheet">
+                  <img
+                    src="/miolo/assets/spread-DTF7qEBO.webp"
+                    width="1000"
+                    height="704"
+                    loading="lazy"
+                    data-i18n-alt="step_check_alt"
+                    alt="Folha com as páginas 6 e 7 lado a lado e a dobra entre elas."
+                  />
+                  <div class="sheet-pages" aria-hidden="true"><span>6</span><span>7</span></div>
+                </div>
+              </div>
+              <h3 data-i18n="step_check">Confira as folhas</h3>
+              <p data-i18n="step_check_text">
+                Escolha a encadernação e o papel; o desenho muda a cada troca.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <svg
+                  class="nested"
+                  width="260"
+                  height="130"
+                  viewBox="0 0 260 130"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="12.18"
+                  role="img"
+                  data-i18n-tooltip="step_fold_alt"
+                  aria-label="Quatro folhas dobradas, uma dentro da outra, com a de dentro em magenta."
+                >
+                  <path d="M260 56.16H65A8.84 8.84 0 0 0 65 73.84H260" />
+                  <path d="M260 39.47H65A25.53 25.53 0 0 0 65 90.53H260" />
+                  <path d="M260 22.78H65A42.22 42.22 0 0 0 65 107.22H260" />
+                  <path d="M260 6.09H65A58.91 58.91 0 0 0 65 123.91H260" />
+                </svg>
+              </div>
+              <h3 data-i18n="step_fold">Imprima e dobre</h3>
+              <p data-i18n="step_fold_text">
+                Teste uma folha; se o verso sair de cabeça para baixo, o app diz o que mudar na
+                impressora.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <img
+                  src="/miolo/assets/step-stack-Bwld7NAK.svg"
+                  width="250"
+                  height="167"
+                  loading="lazy"
+                  data-i18n-alt="step_stack_alt"
+                  alt="Pilha de quatro cadernos, com o primeiro em magenta."
+                />
+              </div>
+              <h3 data-i18n="step_stack">Empilhe e encaderne</h3>
+              <p data-i18n="step_stack_text">
+                Folhas dobradas e encaixadas formam um caderno. Ponha os cadernos na ordem e costure
+                um no outro.
+              </p>
+            </li>
+          </ol>
         </div>
-        <img
-          class="diagram"
-          data-i18n-alt="sewing_img_alt"
-          alt="Diagrama de costura: use fita de 0 pt para um ponto único"
-          src="/miolo/img/sewing_settings_explanation.png"
-        />
-      </div>
-    </details>
-  </div>
-</details>
+      </section>
 
+      <section class="ways" id="encadernacoes">
+        <div class="wrap">
+          <div>
+            <h2 data-i18n="ways_title">Cinco jeitos de juntar as folhas</h2>
+            <p class="text wide" data-i18n="ways_text">
+              Nos quatro primeiros, cada face leva 2, 4, 8 ou 16 páginas, conforme a dobra.
+            </p>
+          </div>
+          <ul>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M27 4H6A5 5 0 0 0 6 14H27M27 7H3A2 2 0 0 0 3 11H27" />
+              </svg>
+              <h3 data-i18n="way_booklet">Livreto</h3>
+              <p data-i18n="way_booklet_text">
+                Um caderno só, preso na dobra com grampo ou costura. Bom para poucas folhas.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path
+                  d="M27 1.5H3A2 2 0 0 0 3 5.5H27M27 7H3A2 2 0 0 0 3 11H27M27 12.5H3A2 2 0 0 0 3 16.5H27"
+                />
+              </svg>
+              <h3 data-i18n="way_signatures">Cadernos</h3>
+              <p data-i18n="way_signatures_text">
+                Vários cadernos costurados, para livros mais grossos. O Miolo divide as folhas.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path
+                  d="M27 1.5H5A4 4 0 0 0 5 9.5H27M27 4H2.5A1.5 1.5 0 0 0 2.5 7H27M27 13H2.75A1.75 1.75 0 0 0 2.75 16.5H27"
+                />
+              </svg>
+              <h3 data-i18n="way_custom">Cadernos personalizados</h3>
+              <p data-i18n="way_custom_text">
+                Você define as folhas de cada caderno, como 10, 10 e 8.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M2 1V17M5 2H27M5 5.5H27M5 9H27M5 12.5H27M5 16H27" />
+              </svg>
+              <h3 data-i18n="way_perfect">Lombada quadrada</h3>
+              <p data-i18n="way_perfect_text">
+                Sem costura: empilhe as folhas dobradas e cole a lombada.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M8.5 1.7V16.3M14 1.7V16.3M19.5 1.7V16.3M3 9H25M3 1.7H25V16.3H3Z" />
+              </svg>
+              <h3 data-i18n="way_single">Folha única</h3>
+              <p data-i18n="way_single_text">Uma folha rende um zine de 8 páginas ou minilivros.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-        <footer class="inspector-footer">
-          <button
-            type="button"
-            name="reset_settings"
-            id="reset_settings"
-            class="link-btn"
-            data-i18n-title="btn_reset_tooltip"
-          >
-            <span data-i18n="btn_reset">Restaurar padrões</span>
-          </button>
-          <span class="version">
-            <span>v1.7.0</span>
+      <section class="get">
+        <div class="wrap">
+          <div>
+            <h2 data-i18n="web_title">No navegador</h2>
+            <p class="text" data-i18n="web_text">
+              Funciona sem instalar nada, no computador ou no celular, em português ou inglês.
+            </p>
+            <a class="btn btn-primary" href="app/" data-i18n="web_open">Abrir o Miolo</a>
+            <p class="small" data-i18n="web_note">
+              O navegador guarda seus ajustes para a próxima vez.
+            </p>
+          </div>
+          <div>
+            <h2 data-i18n="mac_title">No Mac</h2>
+            <p class="text" data-i18n="mac_text">
+              O download tem 2,3 MB e, depois dele, o app abre sem internet. Os PDFs vão para a
+              pasta que você escolher.
+            </p>
             <a
-              href="https://github.com/luizfelipermoraes/miolo"
-              target="_blank"
-              rel="noopener"
-              data-i18n="intro_repo_link"
-              >Código no GitHub</a
+              class="btn btn-primary"
+              href="https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg"
             >
-          </span>
-        </footer>
-      </aside>
-    </form>
+              <svg
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M8 2V10.2M4.4 6.8L8 10.4L11.6 6.8M2.5 13.7H13.5" />
+              </svg>
+              <span data-i18n="download_mac">Baixar para Mac</span>
+            </a>
+            <p class="small" data-i18n="mac_note">
+              macOS&nbsp;12 ou mais novo. O app ainda não tem certificado da Apple, por isso o Mac
+              avisa na primeira vez. Feche o aviso, abra Ajustes do Sistema (no macOS&nbsp;12,
+              Preferências do Sistema), vá em Privacidade e Segurança e clique em
+              Abrir&nbsp;Mesmo&nbsp;Assim.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer small">
+      <div class="wrap">
+        <svg class="logo" width="94" height="32" viewBox="0 0 94 32" fill="currentColor" aria-hidden="true">
+  <path
+    fill-rule="evenodd"
+    d="M0 16C0 2.168 0.168 2 14 2C27.832 2 28 2.168 28 16C28 29.832 27.832 30 14 30C0.168 30 0 29.832 0 16ZM13.316 7.772L23.12 7.772A0.832 0.832 0 0 1 23.952 8.604L23.952 19.698A0.832 0.832 0 0 1 23.536 20.419L17.13 24.117A0.832 0.832 0 0 1 16.714 24.228L7.654 24.228A3.606 3.606 0 0 1 4.874 18.326A0.749 0.749 0 0 0 4.874 17.372A3.606 3.606 0 0 1 5.851 11.953L12.9 7.883A0.832 0.832 0 0 1 13.316 7.772ZM7.654 13.134L15.882 13.134L15.882 17.017L7.654 17.017A1.942 1.942 0 0 1 7.654 13.134ZM7.654 18.681L15.882 18.681L15.882 22.564L7.654 22.564A1.942 1.942 0 0 1 7.654 18.681ZM17.546 12.782L22.287 10.045L22.287 13.671L17.546 16.408ZM17.546 18.329L22.287 15.592L22.287 19.218L17.546 21.955Z"
+  />
+  <path
+    d="M37.49 22.658C37.49 22.492 37.624 22.358 37.79 22.358H38.752C38.918 22.358 39.052 22.224 39.052 22.058V9.942C39.052 9.776 38.918 9.642 38.752 9.642H37.79C37.624 9.642 37.49 9.508 37.49 9.342V8.622C37.49 8.456 37.624 8.322 37.79 8.322H42.358C42.475 8.322 42.581 8.39 42.63 8.496L46.228 16.29C46.239 16.314 46.263 16.33 46.29 16.33C46.317 16.33 46.341 16.314 46.352 16.29L49.95 8.496C49.999 8.39 50.105 8.322 50.222 8.322H54.746C54.912 8.322 55.046 8.456 55.046 8.622V9.342C55.046 9.508 54.912 9.642 54.746 9.642H53.784C53.618 9.642 53.484 9.776 53.484 9.942V22.058C53.484 22.224 53.618 22.358 53.784 22.358H54.746C54.912 22.358 55.046 22.492 55.046 22.658V23.378C55.046 23.544 54.912 23.678 54.746 23.678H49.142C48.976 23.678 48.842 23.544 48.842 23.378V22.658C48.842 22.492 48.976 22.358 49.142 22.358H50.104C50.27 22.358 50.404 22.224 50.404 22.058V10.962C50.404 10.925 50.374 10.896 50.338 10.896C50.311 10.896 50.287 10.912 50.277 10.937L49.106 13.778L45.791 20.694C45.682 20.921 45.358 20.921 45.249 20.694L41.934 13.778L40.763 10.937C40.753 10.912 40.729 10.896 40.702 10.896C40.666 10.896 40.636 10.925 40.636 10.962V22.058C40.636 22.224 40.77 22.358 40.936 22.358H41.898C42.064 22.358 42.198 22.492 42.198 22.658V23.378C42.198 23.544 42.064 23.678 41.898 23.678H37.79C37.624 23.678 37.49 23.544 37.49 23.378V22.658ZM59.549 10.368C59.007 10.368 58.581 10.214 58.273 9.906C57.98 9.598 57.833 9.195 57.833 8.696V8.586C57.833 8.087 57.98 7.684 58.273 7.376C58.581 7.068 59.007 6.914 59.549 6.914C60.092 6.914 60.51 7.068 60.803 7.376C61.111 7.684 61.265 8.087 61.265 8.586V8.696C61.265 9.195 61.111 9.598 60.803 9.906C60.51 10.214 60.092 10.368 59.549 10.368ZM56.711 22.658C56.711 22.492 56.846 22.358 57.011 22.358H57.819C57.985 22.358 58.119 22.224 58.119 22.058V14.441C58.119 14.299 58.019 14.176 57.879 14.147L56.952 13.959C56.812 13.93 56.711 13.807 56.711 13.665V13.055C56.711 12.912 56.812 12.789 56.951 12.761L60.641 12.004C60.827 11.966 61.001 12.108 61.001 12.298V22.058C61.001 22.224 61.136 22.358 61.301 22.358H62.109C62.275 22.358 62.409 22.492 62.409 22.658V23.378C62.409 23.544 62.275 23.678 62.109 23.678H57.011C56.846 23.678 56.711 23.544 56.711 23.378V22.658ZM69.166 22.49C69.958 22.49 70.544 22.248 70.925 21.764C71.322 21.28 71.519 20.598 71.519 19.718V16.154C71.519 15.274 71.322 14.592 70.925 14.108C70.544 13.624 69.958 13.382 69.166 13.382C68.374 13.382 67.779 13.624 67.383 14.108C67.002 14.592 66.811 15.274 66.811 16.154V19.718C66.811 20.598 67.002 21.28 67.383 21.764C67.779 22.248 68.374 22.49 69.166 22.49ZM69.166 23.942C68.344 23.942 67.596 23.81 66.922 23.546C66.261 23.267 65.69 22.871 65.206 22.358C64.736 21.83 64.37 21.199 64.106 20.466C63.842 19.718 63.71 18.875 63.71 17.936C63.71 16.997 63.842 16.161 64.106 15.428C64.37 14.68 64.736 14.049 65.206 13.536C65.69 13.008 66.261 12.612 66.922 12.348C67.596 12.069 68.344 11.93 69.166 11.93C69.987 11.93 70.727 12.069 71.388 12.348C72.062 12.612 72.634 13.008 73.103 13.536C73.588 14.049 73.962 14.68 74.226 15.428C74.489 16.161 74.621 16.997 74.621 17.936C74.621 18.875 74.489 19.718 74.226 20.466C73.962 21.199 73.588 21.83 73.103 22.358C72.634 22.871 72.062 23.267 71.388 23.546C70.727 23.81 69.987 23.942 69.166 23.942ZM75.945 22.658C75.945 22.492 76.08 22.358 76.245 22.358H77.053C77.219 22.358 77.353 22.224 77.353 22.058V9.469C77.353 9.327 77.253 9.204 77.113 9.175L76.186 8.987C76.046 8.958 75.945 8.835 75.945 8.693V8.083C75.945 7.94 76.046 7.817 76.185 7.789L79.875 7.032C80.061 6.994 80.235 7.136 80.235 7.326V22.058C80.235 22.224 80.37 22.358 80.535 22.358H81.343C81.509 22.358 81.643 22.492 81.643 22.658V23.378C81.643 23.544 81.509 23.678 81.343 23.678H76.245C76.08 23.678 75.945 23.544 75.945 23.378V22.658ZM88.405 22.49C89.197 22.49 89.784 22.248 90.165 21.764C90.561 21.28 90.759 20.598 90.759 19.718V16.154C90.759 15.274 90.561 14.592 90.165 14.108C89.784 13.624 89.197 13.382 88.405 13.382C87.613 13.382 87.019 13.624 86.623 14.108C86.242 14.592 86.051 15.274 86.051 16.154V19.718C86.051 20.598 86.242 21.28 86.623 21.764C87.019 22.248 87.613 22.49 88.405 22.49ZM88.405 23.942C87.584 23.942 86.836 23.81 86.161 23.546C85.501 23.267 84.929 22.871 84.445 22.358C83.976 21.83 83.609 21.199 83.345 20.466C83.081 19.718 82.949 18.875 82.949 17.936C82.949 16.997 83.081 16.161 83.345 15.428C83.609 14.68 83.976 14.049 84.445 13.536C84.929 13.008 85.501 12.612 86.161 12.348C86.836 12.069 87.584 11.93 88.405 11.93C89.227 11.93 89.967 12.069 90.627 12.348C91.302 12.612 91.874 13.008 92.343 13.536C92.827 14.049 93.201 14.68 93.465 15.428C93.729 16.161 93.861 16.997 93.861 17.936C93.861 18.875 93.729 19.718 93.465 20.466C93.201 21.199 92.827 21.83 92.343 22.358C91.874 22.871 91.302 23.267 90.627 23.546C89.967 23.81 89.227 23.942 88.405 23.942Z"
+  />
+</svg>
+
+        <p data-i18n="credit">
+          Feito por Felipe Moraes a partir do
+          <a href="https://github.com/momijizukamori/bookbinder-js">bookbinder-js</a>, de
+          momijizukamori e
+          <a href="https://github.com/momijizukamori/bookbinder-js/graphs/contributors"
+            >colaboradores</a
+          >, que nasceu do
+          <a href="http://quantumelephant.co.uk/bookbinder/bookbinder.html">Bookbinder</a> original.
+          A lógica de imposição vem desse trabalho.
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/luizfelipermoraes/miolo" data-i18n="source"
+            >Código no GitHub</a
+          >
+          <a href="https://github.com/luizfelipermoraes/miolo/blob/main/LICENSE" data-i18n="licence"
+            >Licença MPL 2.0</a
+          >
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
