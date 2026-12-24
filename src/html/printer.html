@@ -1,16 +1,76 @@
-<details class="panel" id="printer_info" open>
-  <summary><span data-i18n="printer_title">Papel e impressora</span></summary>
-  <div class="panel-body">
-    <label class="field" for="paper_size">
-      <span class="field-label" data-i18n="paper_size">Tamanho do papel</span>
-      <select name="paper_size" id="paper_size"></select>
-    </label>
+<details class="set-section" id="set_paper" open>
+  <summary>
+    <h2 class="t-group" data-i18n="printer_title">Papel e impressora</h2>
+    <span class="set-summary"></span>
+    <i data-icon="chevron-right"></i>
+  </summary>
+  <div class="set-body">
+    <div class="row">
+      <label class="row-label" for="paper_size" data-i18n="set_paper_size">Tamanho</label>
+      <select class="select" id="paper_size" name="paper_size"></select>
+    </div>
 
-    <div class="field">
-      <span class="field-label" data-i18n="printer_type">Impressão</span>
-      <div class="seg" role="radiogroup" aria-label="Impressão" data-i18n-tooltip="printer_type">
+    <div class="row" data-when="custom-paper">
+      <span class="row-label" data-i18n="set_paper_custom">Largura e altura</span>
+      <span class="pair">
+        <input
+          type="text"
+          inputmode="decimal"
+          class="input"
+          name="paper_size_custom_width"
+          autocomplete="off"
+          data-i18n-tooltip="width"
+          aria-label="Largura"
+        />
+        <input
+          type="text"
+          inputmode="decimal"
+          class="input"
+          name="paper_size_custom_height"
+          autocomplete="off"
+          data-i18n-tooltip="height"
+          aria-label="Altura"
+        />
+      </span>
+    </div>
+
+    <!-- inspector.js moves the unit next to the lengths on screen: here, extra margins or sewing -->
+    <div data-unit-slot="custom-paper">
+      <div class="row" id="unit_row">
+        <label class="row-label" for="paper_size_unit" data-i18n="set_unit">Unidade</label>
+        <select class="select" id="paper_size_unit" name="paper_size_unit">
+          <option value="mm" data-i18n="unit_mm">Milímetros</option>
+          <option value="cm" data-i18n="unit_cm">Centímetros</option>
+          <option value="in" data-i18n="unit_in">Polegadas</option>
+          <option value="pt" data-i18n="unit_pt">Pontos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="row-label" id="orientation_label" data-i18n="set_orientation">Orientação</span>
+      <div class="segments" role="radiogroup" aria-labelledby="orientation_label">
         <label
-          ><input type="radio" name="printer_type" value="duplex" /><span data-i18n="type_duplex"
+          ><input type="radio" name="paper_orientation" value="portrait" checked /><span
+            data-i18n="set_portrait"
+            >Retrato</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="paper_orientation" value="landscape" /><span
+            data-i18n="set_landscape"
+            >Paisagem</span
+          ></label
+        >
+      </div>
+    </div>
+
+    <div class="row" data-when="has-back">
+      <span class="row-label" id="printer_type_label" data-i18n="printer_type">Impressão</span>
+      <div class="segments" role="radiogroup" aria-labelledby="printer_type_label">
+        <label
+          ><input type="radio" name="printer_type" value="duplex" checked /><span
+            data-i18n="type_duplex"
             >Frente e verso</span
           ></label
         >
@@ -20,76 +80,23 @@
           ></label
         >
       </div>
-      <small class="hint" data-i18n="duplex_tooltip"
-        >Frente e verso gera um arquivo só, alternando frente e verso. Uma face separa frentes e
-        versos em dois arquivos.</small
-      >
     </div>
 
-    <details class="more">
-      <summary data-i18n="more_paper_options">Mais opções de papel</summary>
-      <div class="more-body">
-        <label class="field" for="paper_size_unit">
-          <span class="field-label" data-i18n="paper_size_unit">Unidade de medida</span>
-          <select name="paper_size_unit" id="paper_size_unit">
-            <option data-i18n="unit_mm" value="mm">Milímetros</option>
-            <option data-i18n="unit_pt" value="pt">Pontos</option>
-            <option data-i18n="unit_in" value="in">Polegadas</option>
-            <option data-i18n="unit_cm" value="cm">Centímetros</option>
-          </select>
-        </label>
-
-        <div class="field">
-          <span class="field-label"
-            ><span data-i18n="dimensions_custom">Tamanho personalizado</span> (<span
-              class="unit-label"
-              >mm</span
-            >)</span
-          >
-          <div class="pair">
-            <input
-              type="number"
-              id="paper_size_custom_width"
-              name="paper_size_custom_width"
-              step="any"
-              data-i18n-placeholder="width"
-              placeholder="Largura"
-            />
-            <span aria-hidden="true">×</span>
-            <input
-              type="number"
-              id="paper_size_custom_height"
-              name="paper_size_custom_height"
-              step="any"
-              data-i18n-placeholder="height"
-              placeholder="Altura"
-            />
-          </div>
-          <small class="hint" data-i18n="custom_tooltip">
-            Preencha largura e altura para a opção Personalizado aparecer na lista de papéis.
-          </small>
-        </div>
-
-        <label class="toggle">
-          <span>
-            <span data-i18n="rotate_paper_90">Papel deitado (paisagem)</span>
-            <small class="hint" data-i18n="rotate_paper_tooltip"
-              >O layout é o mesmo, mas as proporções mudam.</small
-            >
-          </span>
-          <input type="checkbox" class="switch" name="paper_rotation_90" id="paper_rotation_90" />
-        </label>
-
-        <label class="toggle">
-          <span>
-            <span data-i18n="alternate_page_rotation">Virar pela borda longa</span>
-            <small class="hint" data-i18n="alternate_page_rotation_hint"
-              >Alterna a rotação das páginas entre frente e verso.</small
-            >
-          </span>
-          <input type="checkbox" class="switch" name="rotate_page" />
-        </label>
+    <div class="row" data-when="folded">
+      <span class="row-label" id="flip_label" data-i18n="set_flip">Virar pela borda</span>
+      <div class="segments" role="radiogroup" aria-labelledby="flip_label">
+        <label
+          ><input type="radio" name="flip_edge" value="short" checked /><span
+            data-i18n="set_flip_short"
+            >Curta</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="flip_edge" value="long" /><span data-i18n="set_flip_long"
+            >Longa</span
+          ></label
+        >
       </div>
-    </details>
+    </div>
   </div>
 </details>

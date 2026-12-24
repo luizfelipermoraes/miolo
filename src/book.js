@@ -18,21 +18,15 @@ import {
 } from './utils/drawing.js';
 import { calculateDimensions, calculateLayout } from './utils/layout.js';
 import { parsePageRange } from './utils/pageRange.js';
+import { singleSheetLines, singleSheetSides } from './utils/singleSheet.js';
 import { interleavePages, embedPagesInNewPdf } from './utils/pdf.js';
 import { i18n } from './i18n.js';
-import { showInPreviewFrame } from './utils/renderUtils.js';
-import { makesSinglePdf } from './utils/download.js';
-
-// Special layouts name their file after the label the interface shows
-const SPECIAL_LAYOUT_LABELS = {
-  '8_zine': 'sig_8_zine',
-  '1_3rd': 'sig_1_3rd',
-  A7_2_16s: 'sig_a7',
-  a_3_6s: 'sig_a3',
-  a9_3_3_4: 'sig_a9',
-  a_4_8s: 'sig_a4',
-  a10_6_10s: 'sig_a10',
-};
+import {
+  makesSinglePdf,
+  outputName,
+  printsInOnePass,
+  SPECIAL_LAYOUT_LABELS,
+} from './utils/download.js';
 
 // Some JSDoc typedefs we use multiple places
 /**
@@ -238,6 +232,7 @@ export class Book {
     const isInBinding = this.source_rotation == 'in_binding';
     const isOutBinding = this.source_rotation == 'out_binding';
     this.cropbox = null;
+    const inUse = new Map(this.selectedPages.map((page, position) => [page, position]));
     for (var i = 0; i < pages.length; ++i) {
       const page = pages[i];
       const newPage = this.managedDoc.addPage();
@@ -245,7 +240,8 @@ export class Book {
         newPage.setSize(page.width, page.height);
         newPage.drawPage(page);
       } else {
-        const isEvenPage = i % 2 == 0;
+        // left and right pages alternate from the first page of the range, not of the PDF
+        const isEvenPage = (inUse.get(i) ?? i) % 2 == 0;
         var rotate90cw = is90cw || (isOutBinding && isEvenPage) || (isInBinding && !isEvenPage);
         var rotate90ccw = is90ccw || (isOutBinding && !isEvenPage) || (isInBinding && isEvenPage);
         if (rotate90ccw) {
@@ -271,8 +267,13 @@ export class Book {
       page.embed();
       // A 0x0 page (some exporters add one at the end) would turn the layout math into NaN
       const cropbox = newPage.getCropBox();
-      if (cropbox.width > 0 && cropbox.height > 0) {
-        this.cropbox = cropbox;
+      if (inUse.has(i) && cropbox.width > 0 && cropbox.height > 0) {
+        // pages of mixed sizes share one scale, the one the largest needs to fit
+        this.cropbox = {
+          ...cropbox,
+          width: Math.max(cropbox.width, this.cropbox?.width ?? 0),
+          height: Math.max(cropbox.height, this.cropbox?.height ?? 0),
+        };
       }
     }
 
@@ -340,18 +341,14 @@ export class Book {
   }
 
   /**
-   * Calls the appropriate builder based on [this.format]
-   *  to generate PDF & populate Previewer
-   * @param {boolean} isPreview - if it's true we only generate preview content, if it's not true... we still
-   *      generate preview content AND a downloadable zip
-   * @param {{ scroll?: boolean }} [options] - scroll: bring the preview into view (not when it refreshes itself)
+   * Imposes the book: returns the preview's PDF, or saves the download.
+   * @param {boolean} isPreview - only impose what the preview shows, and save nothing
+   * @returns {Promise<{ bytes: Uint8Array, caption: string, title: string } | string>} the preview,
+   *   or the downloaded file's name
    */
-  async createoutputfiles(isPreview, { scroll = true } = {}) {
+  async createoutputfiles(isPreview) {
     const previewPdf = await this.buildOutputs(isPreview);
-    if (previewPdf != null) await this.displayPreview(previewPdf, scroll);
-
-    if (!isPreview) return this.saveDownload();
-    else return Promise.resolve(1);
+    return isPreview ? this.displayPreview(previewPdf) : this.saveDownload();
   }
 
   /**
@@ -364,12 +361,7 @@ export class Book {
     let previewPdf = null;
 
     this.zip = new JSZip();
-    // keep the PDF's own name, dropping only the extension and characters file systems reject
-    this.filename =
-      this.inputpdf
-        .replace(/\.pdf$/i, '')
-        .replace(/[\\/:*?"<>|]+/g, '-')
-        .trim() || 'Miolo';
+    this.filename = outputName(this.inputpdf);
 
     if (
       this.format == 'perfect' ||
@@ -495,14 +487,14 @@ export class Book {
   }
 
   /**
-   * Functionality for displaying on on-page preview nicely.
-   * @param {PDFDocument} previewPdf - PDF to display as preview
+   * The preview's PDF, with what the interface says about it.
+   * @param {PDFDocument} previewPdf
+   * @returns {Promise<{ bytes: Uint8Array, caption: string, title: string }>}
    */
-  async displayPreview(previewPdf, scroll = true) {
-    console.log('Attempting to generate preview for ', previewPdf);
-    const previewFrame = document.getElementById('pdf');
+  async displayPreview(previewPdf) {
+    const title = i18n.t('preview_doc_title', { name: this.filename });
     // Set before saving, or the viewer shows the blob's id as the title
-    previewPdf.setTitle(i18n.t('preview_doc_title', { name: this.filename }));
+    previewPdf.setTitle(title);
     const viewerPrefs = previewPdf.catalog.getOrCreateViewerPreferences();
     viewerPrefs.setHideToolbar(false);
     viewerPrefs.setHideMenubar(false);
@@ -510,18 +502,7 @@ export class Book {
     viewerPrefs.setFitWindow(true);
     viewerPrefs.setCenterWindow(true);
     viewerPrefs.setDisplayDocTitle(true);
-    // A blob URL rather than a data URI: Chrome won't load a data URI over ~2 MB in a frame
-    const pdfBytes = await previewPdf.save();
-
-    showInPreviewFrame(
-      previewFrame,
-      URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }))
-    );
-    previewFrame.style.display = '';
-    document.getElementById('preview_caption').textContent = this.previewCaption();
-    const head = document.getElementById('preview_head');
-    head.hidden = false;
-    if (scroll) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return { bytes: await previewPdf.save(), caption: this.previewCaption(), title };
   }
 
   /** Says which part of the book the preview shows: only the first signature is imposed for it. */
@@ -532,6 +513,10 @@ export class Book {
     }
     if ((this.format === 'standardsig' || this.format === 'customsig') && signatures > 1) {
       return i18n.t('preview_first_signature', { total: signatures });
+    }
+    // the single-sheet layouts put the backs in a PDF of their own
+    if (!this.duplex && this.format in SPECIAL_LAYOUT_LABELS && this.format !== '8_zine') {
+      return i18n.t('dl_preview_fronts');
     }
     return i18n.t('preview_whole');
   }
@@ -804,131 +789,46 @@ export class Book {
    * @param {boolean} builder.isPacked: boolean - true if white spaces goes on the outside, false if white space goes everywhere (non-binding edge)
    */
   async buildSheets(id, builder) {
-    const sheets = builder.sheetMaker(this.pagecount);
     const lineMaker = builder.lineMaker();
-    console.log('Working with the sheet descritpion: ', sheets);
     const outPDF = await PDFDocument.create();
     const outPDF_back = await PDFDocument.create();
 
-    for (let i = 0; i < sheets.length; ++i) {
-      const isFront = i % 2 == 0;
-      const isFirst = i < 2;
-      console.log('Trying to write ', sheets[i]);
-      const targetPDF = this.duplex || isFront ? outPDF : outPDF_back;
-      await this.write_single_page(
-        targetPDF,
-        builder.isLandscape,
-        isFront,
-        isFirst,
-        sheets[i],
-        lineMaker
-      );
+    for (const { front, back } of singleSheetSides(this, builder)) {
+      await this.write_single_page(outPDF, front, lineMaker);
+      if (back) await this.write_single_page(this.duplex ? outPDF : outPDF_back, back, lineMaker);
+      // printing in two passes, page n of both files has to be the same sheet
+      else if (!this.duplex) outPDF_back.addPage(front.placed.paper);
     }
+    const onePass = printsInOnePass({
+      sigFormat: this.format,
+      printerType: this.duplex ? 'duplex' : 'single',
+    });
     await this.addSides(
       `${id} - ${i18n.t(SPECIAL_LAYOUT_LABELS[this.format])}`,
-      this.duplex ? { duplex: outPDF } : { front: outPDF, back: outPDF_back }
+      onePass ? { duplex: outPDF } : { front: outPDF, back: outPDF_back }
     );
     console.log('buildSheets complete');
     return outPDF;
   }
 
   /**
-   * Spits out a document of specificed `papersize` dimensions.
-   * The 2 dimensional pagelist determines the size of the rendered pages.
-   * The height of each rendered page is `papersize[1] / pagelist.length`.
-   * The width of each rendered page is `papersize[0] / pagelist[x].length`.
-   *
-   * @param outPDF - the PDFDocument document we're appending a page to
-   * @param {boolean} isLandscape - true if we need to have largest dimension be width
-   * @param {boolean} isFront - true if front of page
-   * @param {boolean} isFirst - true if this is the first (front/back) pair of sheets
-   * @param {Sheet[][]} pagelist - a 2 dimensional array. Outer array is rows, nested array page objects.
-   * @param {LineMaker} lineMaker - a function called to generate list of lines as described by PDF-lib.js's `PDFPageDrawLineOptions` object.
-   *      Function takes as parameters:
-   * @return
+   * Adds one side of a single-sheet layout to a document.
+   * @param {PDFDocument} outPDF
+   * @param {import('./utils/singleSheet.js').SingleSide} side
+   * @param {LineMaker} lineMaker - makes the cut and fold lines, as pdf-lib's drawLine() takes them
    */
-  async write_single_page(outPDF, isLandscape, isFront, isFirst, pagelist, lineMaker) {
-    const filteredList = [];
-    console.log(pagelist);
-    pagelist = pagelist.filter((r) => {
-      // need second sheet to remain small even if there's room to expand
-      return (
-        !isFirst ||
-        r.filter((c) => {
-          return c.isBlank == false;
-        }).length > 0
-      );
-    });
-    console.log(pagelist);
-    console.log(
-      `Hitting that write_single_page : isPacked[${this.pack_pages}] || (front ${isFront}/ first ${isFirst}) [${pagelist.length},${pagelist[0].length}]`
+  async write_single_page(outPDF, { placed, isFront }, lineMaker) {
+    const printed = placed.pages.filter((page) => page.index !== null);
+    const embeddedPages = await outPDF.embedPdf(
+      this.managedDoc,
+      printed.map((page) => page.index)
     );
-    pagelist.forEach((row) => {
-      row.forEach((page) => {
-        if (!page.isBlank) {
-          filteredList.push(this.selectedPages[page.num] ?? page.num);
-        }
-      });
+    const curPage = outPDF.addPage(placed.paper);
+    const [width, height] = placed.size;
+    printed.forEach(({ x, y, rotation }, i) => {
+      curPage.drawPage(embeddedPages[i], { x, y, width, height, rotate: degrees(rotation) });
     });
-    if (filteredList.length == 0) {
-      console.warn('All the pages are empty! : ', pagelist);
-      return;
-    }
-    const embeddedPages = await outPDF.embedPdf(this.managedDoc, filteredList);
-    // TODO : make sure the max dimen is correct here...
-    const papersize = isLandscape
-      ? [this.papersize[1], this.papersize[0]]
-      : [this.papersize[0], this.papersize[1]];
-    const curPage = outPDF.addPage(papersize);
-    const sourcePage = embeddedPages.slice(0, 1)[0];
-    const pageHeight = papersize[1] / pagelist.length;
-    const pageWidth = papersize[0] / pagelist[0].length;
-    const heightRatio = pageHeight / sourcePage.height;
-    const widthRatio = pageWidth / (sourcePage.width + this.fore_edge_padding_pt);
-    const pageScale = Math.min(heightRatio, widthRatio);
-    const vGap = papersize[1] - sourcePage.height * pageScale * pagelist.length;
-    const topGap = this.pack_pages ? vGap / 2.0 : vGap / (pagelist.length * 2);
-    const hGap =
-      papersize[0] -
-      (sourcePage.width + this.fore_edge_padding_pt) * pageScale * pagelist[0].length;
-    const leftGap = this.pack_pages ? hGap / 2.0 : hGap / pagelist[0].length;
-    const printPageWidth = pageScale * sourcePage.width;
-    const printPageHeight = pageScale * sourcePage.height;
-    const printedForeEdgeGutter = pageScale * this.fore_edge_padding_pt;
-    for (let row = 0; row < pagelist.length; ++row) {
-      const y = sourcePage.height * pageScale * row;
-      for (let i = 0; i < pagelist[row].length; ++i) {
-        const x =
-          (sourcePage.width + this.fore_edge_padding_pt) * pageScale * i +
-          ((this.fore_edge_padding_pt * (i + 1)) % 2);
-        const pageInfo = pagelist[row][i];
-        if (pageInfo.isBlank) continue;
-        const sourcePageIndex = this.selectedPages[pageInfo.num] ?? pageInfo.num;
-        const origPage = embeddedPages[filteredList.indexOf(sourcePageIndex)];
-        const hOffset = this.pack_pages ? leftGap : (1 + i - (i % 2)) * leftGap;
-        const vOffset = this.pack_pages ? topGap : topGap + 2 * topGap * row;
-        const positioning = {
-          x:
-            x +
-            hOffset +
-            (pageInfo.vFlip ? printPageWidth : 0) +
-            printedForeEdgeGutter * ((i + 1) % 2),
-          y: y + vOffset + (pageInfo.vFlip ? printPageHeight : 0),
-          width: printPageWidth,
-          height: printPageHeight,
-          rotate: pageInfo.vFlip ? degrees(180) : degrees(0),
-        };
-        //console.log(" [",row,",",i,"] Given page info ", pageInfo, " now embedding at ", positioning);
-        curPage.drawPage(origPage, positioning);
-      }
-    }
-    lineMaker({
-      isFront: isFront,
-      gap: [leftGap, topGap],
-      renderPageSize: [printPageWidth + printedForeEdgeGutter, printPageHeight],
-      paperSize: papersize,
-      isPacked: this.pack_pages,
-    }).forEach((line) => {
+    singleSheetLines(this, placed, isFront, lineMaker).forEach((line) => {
       curPage.drawLine(line);
     });
   }

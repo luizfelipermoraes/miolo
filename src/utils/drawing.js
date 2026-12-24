@@ -70,7 +70,7 @@ export function drawFoldlines(back, duplexrotate, papersize, perSheet) {
 
         y = duplexrotate ? height * 0.75 : height * 0.25;
         xStart = width * 0.5;
-        xEnd = duplexrotate ? 0 : height;
+        xEnd = duplexrotate ? 0 : width;
 
         lines.push({ ...drawHLine(y, xStart, xEnd), ...lineSettings });
       }
@@ -231,7 +231,7 @@ export function drawSpineMark(drawTopMark, position, w) {
     [endX, endY] = position.spineMarkBottom;
   }
 
-  if (position.rotation == 0 || position.rotation == 180) {
+  if (position.rotation % 180 == 0) {
     startX -= w / 2;
     endX += w / 2;
   } else {
@@ -264,18 +264,22 @@ export function drawSpineMark(drawTopMark, position, w) {
 export function drawSigOrderMark(sigDetails, position, maxSigCount, w, suggestedH) {
   const top = drawSpineMark(true, position, w);
   const bottom = drawSpineMark(false, position, w);
+  // a page upright or upside down has its spine standing
+  const upright = position.rotation % 180 == 0;
 
-  let x = top.start.x;
-  let y = top.start.y;
+  // spineMarkTop is the paper's top: the head of a page upside down is at the other end
+  const isUpsideDown = upright && position.rotation != 0;
+  let { x, y } = isUpsideDown ? bottom.start : top.start;
 
-  const dist = position.rotation == 0 ? top.start.y - bottom.start.y : top.start.x - bottom.start.x;
+  const dist = upright ? top.start.y - bottom.start.y : top.start.x - bottom.start.x;
   let h = Math.min(suggestedH, dist / maxSigCount);
   const offset = h * sigDetails.signatureNum;
-  // console.log("Looking at signature ",sigDetails.signatureNum," of ",maxSigCount," PDF top/bottom distance ",dist," results in ",h," (",suggested_h," vs ",(dist/maxSigCount),") order mark height w/ offset ",offset," (width ",w,")");
 
-  if (position.rotation == 0) {
-    h = h * -1;
-    y -= offset;
+  if (upright) {
+    // each signature's mark is one step further from the head of the page
+    const down = isUpsideDown ? 1 : -1;
+    h *= down;
+    y += offset * down;
   } else {
     const temp = h;
     h = w;

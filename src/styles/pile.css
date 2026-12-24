@@ -1,0 +1,136 @@
+/* The pile of signatures and the strip of standing ones, drawn by ui/pile.js. */
+:root {
+  --pile-face: #ffffff;
+  --pile-fold-top: #f4f5f6;
+  --pile-fold-low: #f4f5f6;
+  --pile-fold-bottom: #dde0e3;
+  --pile-top-near: #ffffff;
+  --pile-top-far: #f4f5f6;
+  --pile-under-near: #a9aeb4; /* the top laid bare by the signature pulled out */
+  --pile-under-far: #bcc1c6;
+  --pile-head-light: #c9cdd2;
+  --pile-head-dark: #b4b9bf;
+  --pile-seam: #989ea4;
+  --pile-text-2: #44484d;
+  --pile-selected-bottom: #c00061;
+  --pile-selected-top-near: #f9d9e8;
+  --pile-selected-top-far: #f5c2da;
+  --pile-selected-head-light: #b2005a;
+  --pile-selected-head-dark: #a00051;
+  --pile-selected-seam: #8a0046;
+  --pile-ghost: #f5c2da;
+  --pile-ghost-head: #edb4ce;
+  --pile-shadow: rgb(23 24 26 / 20%);
+  --pile-shadow-far: rgb(23 24 26 / 2%);
+  --pile-hover: brightness(0.94);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pile-face: #c9ccd0;
+    --pile-fold-top: #c1c4c8;
+    --pile-fold-low: #c2c5c9;
+    --pile-fold-bottom: #b1b5b9;
+    --pile-top-near: #c9ccd0;
+    --pile-top-far: #babec2;
+    --pile-under-near: #3a3d41;
+    --pile-under-far: #53575c;
+    --pile-head-light: #8d9298;
+    --pile-head-dark: #7a7f85;
+    --pile-seam: #6a6f75;
+    --pile-text-2: #2c2f32;
+    --pile-selected-bottom: #ec4e98;
+    --pile-selected-top-near: #ffa3cd;
+    --pile-selected-top-far: #f58bbb;
+    --pile-selected-head-light: #d14589;
+    --pile-selected-head-dark: #bc3b79;
+    --pile-selected-seam: #94305f;
+    --pile-ghost: #4a2a3a;
+    --pile-ghost-head: #3d2431;
+    --pile-shadow: rgb(0 0 0 / 45%);
+    --pile-shadow-far: rgb(0 0 0 / 8%);
+    --pile-hover: brightness(1.08);
+  }
+}
+
+.pile,
+.strip {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pile {
+  height: 100%;
+  min-height: 240px;
+}
+
+.strip {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-padding-inline: 24px;
+  scrollbar-width: thin;
+  cursor: pointer;
+}
+
+.pile-art svg {
+  display: block;
+}
+
+/* out of the flow, so that the drawing never decides the size it is drawn to */
+.pile .pile-art {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.pile [data-signature] {
+  cursor: pointer;
+}
+
+.pile-art .is-hovered {
+  filter: var(--pile-hover);
+}
+
+/* a halo of paper keeps these readable over the edges they cross */
+.pile-overlaid {
+  paint-order: stroke;
+  stroke: var(--pile-face);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* One per signature, for the keyboard and screen readers. The mouse goes through to the drawing,
+   whose shapes are exact. */
+.pile > button,
+.strip > button {
+  position: absolute;
+  padding: 0;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+/* always over paper, so the same ink in both themes */
+.pile > button:focus-visible,
+.strip > button:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -2px;
+}
+
+.pile > .is-thin:focus-visible {
+  border-radius: 0;
+  outline-offset: 0;
+}
+
+.pile-tip {
+  position: absolute;
+  padding: 1px 8px;
+  color: var(--on-text);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  background: var(--text);
+  border-radius: var(--radius);
+  pointer-events: none;
+}

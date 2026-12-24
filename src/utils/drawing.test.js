@@ -4,7 +4,7 @@
 
 import { expect, describe, it } from 'vitest';
 
-import { drawFoldlines, drawCropmarks } from './drawing.js';
+import { drawFoldlines, drawCropmarks, drawSigOrderMark } from './drawing.js';
 import { LINE_LEN } from '../constants.js';
 
 const mockPaper = [50, 100];
@@ -30,7 +30,7 @@ describe('tests foldline drawing', () => {
     { start: { x: 25, y: 50 }, end: { x: 25, y: 100 }, dashArray: [5, 5], opacity: 0.4 },
   ];
   const octavoFolds = [
-    { start: { x: 25, y: 25 }, end: { x: 100, y: 25 }, dashArray: [3, 5], opacity: 0.4 },
+    { start: { x: 25, y: 25 }, end: { x: 50, y: 25 }, dashArray: [3, 5], opacity: 0.4 },
     ...quartoFolds,
   ];
   const sextidecimoFolds = [
@@ -126,5 +126,22 @@ describe('tests cropmark drawing', () => {
       const actual = drawCropmarks(mockPaper, intKey);
       expect(actual).toEqual(expected);
     });
+  });
+});
+
+describe('drawSigOrderMark', () => {
+  // the spine of a page 400 pt tall, standing at x = 100
+  const spine = { spineMarkTop: [100, 500], spineMarkBottom: [100, 100] };
+  const mark = (rotation, signatureNum) =>
+    drawSigOrderMark({ signatureNum }, { rotation, ...spine }, 10, 5, 20);
+
+  it('steps away from the head of the page, one mark after the other', () => {
+    expect(mark(0, 0)).toMatchObject({ x: 97.5, y: 500, width: 5, height: -20 });
+    expect(mark(0, 2)).toMatchObject({ y: 460, height: -20 });
+  });
+
+  it('does the same on a page turned upside down', () => {
+    expect(mark(-180, 0)).toMatchObject({ x: 97.5, y: 100, width: 5, height: 20 });
+    expect(mark(-180, 2)).toMatchObject({ y: 140, height: 20 });
   });
 });

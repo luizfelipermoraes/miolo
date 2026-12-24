@@ -1,184 +1,156 @@
-<details class="nested wacky" id="single_sheet">
-  <summary data-i18n="wacky_small_layouts">Folha única: zines e miniaturas</summary>
-  <div class="more-body">
-    <p class="callout" data-i18n="wacky_warn">
-      Cada folha impressa vira um ou mais livrinhos. Valem só as opções de papel, impressão e
-      páginas.
-    </p>
+<div class="set-single" data-when="single">
+  <div
+    class="set-singles"
+    role="radiogroup"
+    data-i18n-tooltip="wacky_small_layouts"
+    aria-label="Folha única: zines e miniaturas"
+  >
+    <label class="check">
+      <input type="radio" name="single_layout" value="1_3rd" />
+      <span data-i18n="sig_1_3rd">Terços</span>
+      <small data-i18n="sig_1_3rd_small">6 por face, cadernos de 3 fólios</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="8_zine" checked />
+      <span data-i18n="set_zine">Zine</span>
+      <small data-i18n="set_zine_small">8 por face, impresso de um lado só</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="A7_2_16s" />
+      <span data-i18n="set_single_16">16 por face</span>
+      <small data-i18n="sig_a7_small">2 cadernos de 4 fólios</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="a_3_6s" />
+      <span data-i18n="set_single_18">18 por face</span>
+      <small data-i18n="sig_a3_small">3 linhas de cadernos de 3 fólios</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="a9_3_3_4" />
+      <span data-i18n="set_single_20">20 por face</span>
+      <small data-i18n="sig_a9_small">cadernos de 3, 3 e 4 fólios</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="a_4_8s" />
+      <span data-i18n="set_single_32">32 por face</span>
+      <small data-i18n="sig_a4_small">4 linhas de cadernos de 4 fólios</small>
+    </label>
+    <label class="check">
+      <input type="radio" name="single_layout" value="a10_6_10s" />
+      <span data-i18n="set_single_60">60 por face</span>
+      <small data-i18n="sig_a10_small">6 linhas de cadernos de 2 e 3 fólios</small>
+    </label>
+  </div>
 
-    <div
-      class="choices choices-compact"
-      role="radiogroup"
-      aria-label="Folha única: zines e miniaturas"
-      data-i18n-tooltip="wacky_small_layouts"
-    >
-      <div class="choice-wrap">
-        <label class="choice" for="8_zine">
-          <input type="radio" id="8_zine" name="sig_format" value="8_zine" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_8_zine">Zine de folha única</span>
-            <span class="choice-desc" data-i18n="sig_8_zine_small"
-              >8 por face, impressa de um lado só, sem cortes</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p>
-            <span data-i18n="inst_8_zine"></span>
-            <a
-              href="https://www.quarantinepubliclibrary.com/tutorial"
-              target="_blank"
-              rel="noopener"
-              >quarantinepubliclibrary.com/tutorial</a
-            >
-          </p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="1_3rd">
-          <input type="radio" id="1_3rd" name="sig_format" value="1_3rd" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_1_3rd">Terços</span>
-            <span class="choice-desc" data-i18n="sig_1_3rd_small"
-              >6 por face, cadernos de 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p data-i18n="inst_1_3rd_p1"></p>
-          <p data-i18n="inst_1_3rd_p2"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="A7_2_16s">
-          <input type="radio" id="A7_2_16s" name="sig_format" value="A7_2_16s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a7">Petite</span>
-            <span class="choice-desc" data-i18n="sig_a7_small"
-              >16 por face, 2 cadernos de 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <img class="diagram" src="/img/2_sig_4x4_diagram.png" alt="" />
-          <p data-i18n="inst_a7"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a_3_6s">
-          <input type="radio" id="a_3_6s" name="sig_format" value="a_3_6s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a3">Pequeno</span>
-            <span class="choice-desc" data-i18n="sig_a3_small"
-              >18 por face, 3 linhas de cadernos de 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="test_print_warn"></p>
-          <p data-i18n="inst_a3_p1"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a9_3_3_4">
-          <input type="radio" id="a9_3_3_4" name="sig_format" value="a9_3_3_4" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a9">Pequenino</span>
-            <span class="choice-desc" data-i18n="sig_a9_small"
-              >20 por face, cadernos de 3, 3 e 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <img class="diagram" src="/img/3_3_4_diagram.png" alt="" />
-          <p data-i18n="inst_a9"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a_4_8s">
-          <input type="radio" id="a_4_8s" name="sig_format" value="a_4_8s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a4">Minúsculo</span>
-            <span class="choice-desc" data-i18n="sig_a4_small"
-              >32 por face, 4 linhas de cadernos de 4 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="test_print_warn"></p>
-          <p data-i18n="inst_a4_p1"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-
-      <div class="choice-wrap">
-        <label class="choice" for="a10_6_10s">
-          <input type="radio" id="a10_6_10s" name="sig_format" value="a10_6_10s" />
-          <span class="choice-body">
-            <span class="choice-title" data-i18n="sig_a10">Mini</span>
-            <span class="choice-desc" data-i18n="sig_a10_small"
-              >60 por face, 6 linhas de cadernos de 2 e 3 fólios</span
-            >
-          </span>
-        </label>
-        <details class="note">
-          <summary data-i18n="instructions">Instruções</summary>
-          <p class="callout callout-warn" data-i18n="landscape_warn"></p>
-          <p data-i18n="inst_a10_p1"></p>
-          <img class="diagram" src="/img/6_10s_diagram.png" alt="" />
-          <p data-i18n="inst_a10_p2"></p>
-          <p data-i18n="fold_center_warn"></p>
-        </details>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <label class="field">
-        <span class="field-label" data-i18n="wacky_fore_edge">Margem de corte</span>
-        <span class="field-unit">
-          <input type="number" id="fore_edge_padding_pt" name="fore_edge_padding_pt" step="any" />
-          <span class="unit-label">mm</span>
-        </span>
-      </label>
-      <div class="field">
-        <span class="field-label" data-i18n="wacky_spacing">Distribuição</span>
-        <div
-          class="seg"
-          role="radiogroup"
-          aria-label="Distribuição"
-          data-i18n-tooltip="wacky_spacing"
-        >
-          <label
-            ><input
-              type="radio"
-              id="wacky_pack"
-              name="wacky_spacing"
-              value="wacky_pack"
-              checked
-            /><span data-i18n="wacky_pack">Juntas</span></label
-          >
-          <label
-            ><input type="radio" id="wacky_gap" name="wacky_spacing" value="wacky_gap" /><span
-              data-i18n="wacky_gap"
-              >Espaçadas</span
-            ></label
-          >
-        </div>
-      </div>
+  <div class="row">
+    <span class="row-label" id="spacing_label" data-i18n="wacky_spacing">Distribuição</span>
+    <div class="segments" role="radiogroup" aria-labelledby="spacing_label">
+      <label
+        ><input type="radio" name="wacky_spacing" value="wacky_pack" checked /><span
+          data-i18n="wacky_pack"
+          >Juntas</span
+        ></label
+      >
+      <label
+        ><input type="radio" name="wacky_spacing" value="wacky_gap" /><span data-i18n="wacky_gap"
+          >Espaçadas</span
+        ></label
+      >
     </div>
   </div>
-</details>
+  <div class="row">
+    <label class="row-label" for="fore_edge_mode" data-i18n="wacky_fore_edge"
+      >Margem de corte</label
+    >
+    <select class="select" id="fore_edge_mode">
+      <option value="none" data-i18n="set_margins_none">Nenhuma</option>
+      <option value="custom" data-i18n="set_fore_edge_custom">Personalizada</option>
+    </select>
+  </div>
+  <div class="row" data-when="fore-edge">
+    <label class="row-label" for="fore_edge_padding_pt" data-i18n="fore_edge_margin">Corte</label>
+    <input
+      type="text"
+      inputmode="decimal"
+      class="input"
+      id="fore_edge_padding_pt"
+      name="fore_edge_padding_pt"
+      autocomplete="off"
+    />
+  </div>
+  <div data-unit-slot="fore-edge"></div>
+
+  <details class="set-help">
+    <summary>
+      <span class="link" data-when="8_zine" data-i18n="set_make_zine">Como montar o zine</span>
+      <span class="link" data-when="has-back" data-i18n="set_make">Como montar</span>
+    </summary>
+    <p id="make_flip"></p>
+    <ol data-when="1_3rd">
+      <li data-i18n="set_make_6_1">Corte a sobra do alto na linha contínua.</li>
+      <li data-i18n="set_make_zigzag">
+        Dobre em zigue-zague, encostando as páginas seguidas: 2 com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+    <ol data-when="8_zine">
+      <li data-i18n="set_make_zine_1">Vinque a folha em oito partes, uma por página.</li>
+      <li data-i18n="set_make_zine_2">
+        Corte o centro na horizontal, só entre as duas colunas do meio.
+      </li>
+      <li data-i18n="set_make_zine_3">Dobre no comprimento, com as páginas para fora.</li>
+      <li data-i18n="set_make_zine_4">
+        Empurre as pontas para o centro até formar uma cruz e feche com a página 1 por cima.
+      </li>
+    </ol>
+    <ol data-when="A7_2_16s">
+      <li data-i18n="set_make_16_1">Corte a linha vertical do centro.</li>
+      <li data-i18n="set_make_16_2">
+        Dobre cada metade na linha pontilhada e de novo ao meio, encostando as páginas seguidas: 2
+        com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+    <ol data-when="a_3_6s">
+      <li data-i18n="set_make_strips">Corte as tiras nas linhas horizontais.</li>
+      <li data-i18n="set_make_zigzag">
+        Dobre em zigue-zague, encostando as páginas seguidas: 2 com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+    <ol data-when="a9_3_3_4">
+      <li data-i18n="set_make_20_1">
+        Corte nas linhas contínuas: saem dois cadernos de 3 fólios e um de 4.
+      </li>
+      <li data-i18n="set_make_20_2">
+        Dobre os de 3 em zigue-zague, encostando as páginas seguidas: 2 com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_20_3">
+        No de 4, dobre a linha horizontal para trás e depois a vertical para a frente.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+    <ol data-when="a_4_8s">
+      <li data-i18n="set_make_strips">Corte as tiras nas linhas horizontais.</li>
+      <li data-i18n="set_make_zigzag">
+        Dobre em zigue-zague, encostando as páginas seguidas: 2 com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+    <ol data-when="a10_6_10s">
+      <li data-i18n="set_make_60_1">
+        Corte as tiras nas linhas horizontais e separe cada uma na vertical: sai um caderno de 2
+        fólios e um de 3.
+      </li>
+      <li data-i18n="set_make_zigzag">
+        Dobre em zigue-zague, encostando as páginas seguidas: 2 com 3, 4 com 5.
+      </li>
+      <li data-i18n="set_make_center">Dobre ao meio, com a primeira página por fora.</li>
+    </ol>
+  </details>
+
+  <p class="notice" id="single_notice" role="status" hidden>
+    <i data-icon="alert"></i>
+    <span></span>
+  </p>
+</div>

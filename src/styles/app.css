@@ -1,0 +1,509 @@
+/* The app's frame: top bar, stage, right side, and the phone's bars and sheets. */
+body {
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 352px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 12px;
+  align-items: center;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  color: var(--text);
+}
+
+.topbar-file {
+  display: none;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.topbar-file::before {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  content: '';
+}
+
+[data-state='loaded'] .topbar-file {
+  display: flex;
+}
+
+.file-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-meta {
+  flex: none;
+}
+
+.topbar-actions {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  margin-left: auto;
+}
+
+body:not([data-state='loaded']) .when-loaded,
+.file-menu-button {
+  display: none;
+}
+
+.lang {
+  display: flex;
+}
+
+.lang button {
+  min-width: 28px;
+  height: var(--control);
+  padding: 0 5px;
+  color: var(--text-2);
+}
+
+.lang button[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .lang button:hover {
+    color: var(--text);
+  }
+}
+
+/* Stage */
+.stage {
+  position: relative;
+  grid-column: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.stage-error {
+  margin: 16px 20px 0 32px;
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 436px) minmax(0, 440px);
+  gap: 32px 68px;
+  place-content: center;
+  align-items: center;
+  min-height: 100%;
+  padding: 32px 64px 64px;
+}
+
+.start-pile svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.start-text {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.start-title {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 46px;
+  letter-spacing: -0.02em;
+}
+
+.start-status:empty {
+  display: none;
+}
+
+[data-state='empty'] .start-status {
+  color: var(--error);
+}
+
+.start-privacy {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.credit {
+  position: absolute;
+  bottom: 24px;
+  left: 32px;
+}
+
+.credit a {
+  color: inherit;
+}
+
+/* A PDF held over the window */
+body.is-dragging .stage::after {
+  position: absolute;
+  inset: 16px;
+  border: 2px dashed var(--guide);
+  border-radius: var(--radius-panel);
+  content: '';
+  pointer-events: none;
+}
+
+.book,
+[data-state='loaded'] .start {
+  display: none;
+}
+
+[data-state='loaded'] .book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* or the strip's own width would hold it open */
+  gap: 24px;
+  padding: 24px 20px 24px 32px;
+}
+
+.book-head {
+  display: grid;
+  gap: 6px;
+}
+
+.strip {
+  margin-top: 16px;
+}
+
+.pile {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  [data-state='loaded'] .book {
+    grid-template-columns: clamp(260px, 41%, 440px) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .book-side {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 52px - 48px);
+    min-height: 320px;
+  }
+
+  .pile {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    margin-top: 28px;
+  }
+
+  .strip {
+    display: none;
+  }
+}
+
+/* No pile to show: the sheets take the whole stage */
+@media (min-width: 1200px) {
+  [data-state='loaded'][data-kind='single'] .book {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-kind='single'] .book-side {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* Right side: the settings or the print guide */
+.inspector,
+.guide {
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+[data-side='settings'] .guide,
+[data-side='guide'] .inspector {
+  display: none;
+}
+
+.sheet-handle,
+.sheet-done,
+.phonebar,
+.scrim,
+.file-menu {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .file-meta {
+    display: none;
+  }
+
+  /* only the icon shows, and the text still names the button */
+  #guide_toggle {
+    position: relative;
+    min-width: var(--control);
+  }
+
+  #guide_toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-state='loaded'] .book {
+    padding-left: 20px;
+  }
+
+  .start {
+    grid-template-columns: minmax(0, 360px);
+    padding: 32px 32px 64px;
+  }
+
+  .credit {
+    right: 20px;
+    left: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar {
+    gap: 4px;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) 8px 0 16px;
+  }
+
+  [data-state='loaded'] .brand,
+  [data-state='loaded'] .topbar-actions .lang,
+  .topbar-actions #generate,
+  #redo,
+  #file_change {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 0;
+  }
+
+  .lang button {
+    min-width: 44px;
+  }
+
+  .topbar-file {
+    position: relative;
+    display: none;
+    grid-template-columns: minmax(0, auto) auto minmax(0, 1fr);
+    column-gap: 4px;
+    row-gap: 0;
+  }
+
+  [data-state='loaded'] .topbar-file {
+    display: grid;
+  }
+
+  .topbar-file::before {
+    display: none;
+  }
+
+  .file-meta {
+    display: block;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* the whole name is the button */
+  .file-menu-button {
+    display: grid;
+    place-items: center;
+  }
+
+  .file-menu-button::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .file-menu:not([hidden]) {
+    position: fixed;
+    top: calc(56px + env(safe-area-inset-top));
+    left: 8px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+  }
+
+  .stage-error {
+    margin: 16px 16px 0;
+  }
+
+  .start {
+    align-content: start;
+    padding: 40px 16px 24px;
+  }
+
+  .start-pile {
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .start-text {
+    gap: 20px;
+    justify-items: stretch;
+  }
+
+  .start-title {
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+
+  .credit {
+    position: static;
+    margin-top: 24px;
+  }
+
+  [data-state='loaded'] .book {
+    gap: 12px;
+    padding: 12px 16px 16px;
+  }
+
+  .book-head {
+    gap: 0;
+  }
+
+  .strip {
+    margin-top: 8px;
+  }
+
+  [data-state='loaded'] .phonebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+
+  .phonebar .btn,
+  .sheet-done {
+    height: 48px;
+    font-weight: 600;
+  }
+
+  /* Settings: a sheet that rises from the bottom */
+  .inspector {
+    position: fixed;
+    inset: max(64px, env(safe-area-inset-top)) 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+    visibility: hidden;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s 220ms;
+  }
+
+  [data-side='guide'] .inspector {
+    display: grid;
+  }
+
+  [data-sheet='settings'] .inspector {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s;
+  }
+
+  .inspector form {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sheet-handle {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    margin-bottom: -16px;
+    touch-action: none;
+  }
+
+  .sheet-handle::before {
+    width: 36px;
+    height: 4px;
+    margin-top: -16px;
+    background: var(--outline);
+    border-radius: 2px;
+    content: '';
+  }
+
+  .sheet-done {
+    display: flex;
+    margin: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    visibility: hidden;
+    background: var(--scrim);
+    opacity: 0;
+    transition: opacity 220ms;
+  }
+
+  [data-sheet='settings'] .scrim {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .guide {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    padding-top: env(safe-area-inset-top);
+    border: 0;
+  }
+}

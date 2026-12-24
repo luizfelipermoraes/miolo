@@ -160,7 +160,7 @@ export class WackyImposition {
   build_1_3rd_lineFunction() {
     return (info) => {
       const vGap = (row) => {
-        return info.isPacked ? info.gap[1] : info.gap[1] * row;
+        return info.isPacked ? info.gap[1] : info.gap[1] * (2 * row);
       };
       const hGap = (col) => {
         return info.isPacked ? info.gap[0] : info.gap[0] * col;
@@ -261,7 +261,7 @@ export class WackyImposition {
   build_3_3_4_lineFunction() {
     return (info) => {
       const vGap = (row) => {
-        return info.isPacked ? info.gap[1] : info.gap[1] * row;
+        return info.isPacked ? info.gap[1] : info.gap[1] * (2 * row);
       };
       const hGap = (col) => {
         return info.isPacked ? info.gap[0] : info.gap[0] * col;
@@ -269,7 +269,7 @@ export class WackyImposition {
       const cutBetweenTheThrees = {
         start: {
           x: hGap(2) + 2 * info.renderPageSize[0],
-          y: info.renderPageSize[1] * 2 + info.gap[1],
+          y: info.renderPageSize[1] * 2 + vGap(2),
         },
         end: { x: hGap(2) + 2 * info.renderPageSize[0], y: info.paperSize[1] },
         thickness: 0.25,
@@ -278,7 +278,7 @@ export class WackyImposition {
       const foldBetweenTheFours = {
         start: {
           x: hGap(2) + 2 * info.renderPageSize[0],
-          y: info.renderPageSize[1] * 2 + info.gap[1],
+          y: info.renderPageSize[1] * 2 + vGap(2),
         },
         end: { x: hGap(2) + 2 * info.renderPageSize[0], y: 0 },
         thickness: 0.5,

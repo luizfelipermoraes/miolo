@@ -42,7 +42,10 @@ const sewingMarkLocation = urlSafe(z.enum(['all', 'only_out', 'only_in', 'in_n_o
 /** @type { keyof typeof import("../constants").PAGE_SIZES } */
 const availablePaperSizes = Object.keys(PAGE_SIZES);
 
-const paperSize = urlSafe(z.enum([...availablePaperSizes, 'CUSTOM'])).default('A4');
+// 11 × 17 is listed once, as tabloid; older links and presets may still name it
+const paperSize = urlSafe(z.enum([...availablePaperSizes, 'CUSTOM']))
+  .default('A4')
+  .transform((size) => (size === '_11X17' ? 'TABLOID' : size));
 
 const paperSizeUnit = urlSafe(z.enum(['mm', 'pt', 'in', 'cm'])).default('mm');
 

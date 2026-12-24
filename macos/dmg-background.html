@@ -3,39 +3,45 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500&family=Literata:opsz,wght@7..72,400&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-weight: 400;
+        src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-weight: 600;
+        src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2');
+      }
       html,
       body {
         margin: 0;
         width: 640px;
         height: 400px;
         overflow: hidden;
-        background: oklch(0.968 0.009 84);
-        color: oklch(0.23 0.014 60);
-        font-family: 'Albert Sans', sans-serif;
+        background: #dadde0;
+        color: #17181a;
+        font-family: 'IBM Plex Sans', sans-serif;
       }
       h1 {
         position: absolute;
-        top: 64px;
+        top: 62px;
         width: 100%;
         margin: 0;
         text-align: center;
-        font:
-          400 22px/1.2 'Literata',
-          serif;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 28px;
       }
       p {
         position: absolute;
-        top: 98px;
+        top: 94px;
         width: 100%;
         margin: 0;
         text-align: center;
         font-size: 13px;
-        color: oklch(0.52 0.012 64);
+        color: #4a4e53;
       }
       svg {
         position: absolute;
@@ -47,16 +53,10 @@
   <body>
     <!-- the text sits on top; the app icon at x 170 and Applications at x 470, centred on y 236 -->
     <svg width="640" height="400" viewBox="0 0 640 400" fill="none">
+      <path d="M254 236h126" stroke="#d6006c" stroke-width="2" stroke-dasharray="6 5" />
       <path
-        d="M262 236H372"
-        stroke="oklch(0.47 0.15 24)"
-        stroke-width="2"
-        stroke-dasharray="5 5"
-        stroke-linecap="round"
-      />
-      <path
-        d="M362 226l12 10-12 10"
-        stroke="oklch(0.47 0.15 24)"
+        d="M374 228l9 8-9 8"
+        stroke="#d6006c"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"

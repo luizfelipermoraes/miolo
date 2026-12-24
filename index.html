@@ -6,91 +6,413 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The app used to live at this address: links shared then carry its settings, so they go on to
+      // app/. The names are the keys of src/models/configuration.js.
+      if (
+        'printFile pageRange sourceRotation rotatePage paperSize paperSizeUnit printerType paperRotation90 pageLayout cropMarks cutMarks pdfEdgeMarks sigOrderMarks pageScaling pagePositioning mainForeEdgePaddingPt bindingEdgePaddingPt topEdgePaddingPt bottomEdgePaddingPt sigFormat sigLength customSigLength foreEdgePaddingPt wackySpacing flyleafs sewingMarksEnabled sewingMarkLocation sewingMarksMarginPt sewingMarksAmount sewingMarksTapeWidthPt paperSizeCustomWidth paperSizeCustomHeight'
+          .split(' ')
+          .some((key) => new URLSearchParams(location.search).has(key))
+      ) {
+        location.replace(`app/${location.search}${location.hash}`);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#d6006c" />
+    <title data-i18n="title">Miolo: imposição de PDF para encadernação</title>
     <meta
       name="description"
-      content="Imposição de páginas para encadernação: envie um PDF e baixe as folhas prontas para imprimir, dobrar e costurar."
+      data-i18n-content="description"
+      content="O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois de dobrado. Grátis, no navegador e no Mac."
     />
-    <title>Miolo</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Miolo: imposição de PDF para encadernação" />
+    <meta
+      property="og:description"
+      content="O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois de dobrado. Grátis, no navegador e no Mac."
+    />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/miolo.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap"
-    />
-    <link rel="stylesheet" href="/src/styles.css" />
-    <script type="module" src="/src/main.js"></script>
+    <link rel="stylesheet" href="/src/site/site.css" />
+    <script type="module" src="/src/site/site.js"></script>
+    <noscript>
+      <style>
+        .lang {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
 
-  <body data-state="empty">
-    <header class="topbar">
-      <a class="brand" href="./">
-        <svg viewBox="0 0 256 256" aria-hidden="true">
-          <path
-            d="M159.09 176L53.09 176A7 7 0 0 1 53.09 162L159.09 162A7 7 0 0 1 159.09 176Z M53.09 206L159.09 206A7 7 0 0 1 159.09 220L53.09 220A7 7 0 0 1 53.09 206Z M53.09 162L53.09 176A15 15 0 0 0 53.09 206L53.09 220A29 29 0 0 1 53.09 162Z M159.09 132L53.09 132A7 7 0 0 1 53.09 118L159.09 118A7 7 0 0 1 159.09 132Z M53.09 162L159.09 162A7 7 0 0 1 159.09 176L53.09 176A7 7 0 0 1 53.09 162Z M53.09 118L53.09 132A15 15 0 0 0 53.09 162L53.09 176A29 29 0 0 1 53.09 118Z M159.09 88L53.09 88A7 7 0 0 1 53.09 74L159.09 74A7 7 0 0 1 159.09 88Z M53.09 118L159.09 118A7 7 0 0 1 159.09 132L53.09 132A7 7 0 0 1 53.09 118Z M53.09 74L53.09 88A15 15 0 0 0 53.09 118L53.09 132A29 29 0 0 1 53.09 74Z M30.14 164.72A7 7 0 0 1 30.14 173.28A29 29 0 0 1 34.2 169A29 29 0 0 1 30.14 164.72Z M30.14 120.72A7 7 0 0 1 30.14 129.28A29 29 0 0 1 34.2 125A29 29 0 0 1 30.14 120.72Z M38.59 77.89L109.51 36.94A7 7 0 0 1 116.51 49.06L45.59 90.01A7 7 0 0 1 38.59 77.89Z M113.01 36L224.91 36A7 7 0 0 1 224.91 50L113.01 50A7 7 0 0 1 113.01 36Z M228.41 49.06L162.59 87.06A7 7 0 0 1 155.59 74.94L221.41 36.94A7 7 0 0 1 228.41 49.06Z M231.91 43L231.91 175A7 7 0 0 1 217.91 175L217.91 43A7 7 0 0 1 231.91 43Z M228.41 181.06L162.59 219.06A7 7 0 0 1 155.59 206.94L221.41 168.94A7 7 0 0 1 228.41 181.06Z M166.09 81L166.09 213A7 7 0 0 1 152.09 213L152.09 81A7 7 0 0 1 166.09 81Z"
-          />
-        </svg>
-        <span>Miolo</span>
-      </a>
-      <span class="tagline" data-i18n="tagline">Imposição de páginas para encadernação</span>
-      <div class="topbar-end">
-        <span class="privacy">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span data-i18n="privacy_note">Seu PDF não sai do seu computador</span>
-        </span>
-        <div class="lang-switcher" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
-          <button type="button" id="btn-lang-pt" onclick="window.setLanguage('pt')">PT</button>
-          <button type="button" id="btn-lang-en" onclick="window.setLanguage('en')">EN</button>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <load src="src/html/logo.html" />
+        <span class="visually-hidden">Miolo</span>
+        <nav class="site-nav" data-i18n-tooltip="nav_label" aria-label="Seções da página">
+          <a href="#como-funciona" data-i18n="nav_how">Como funciona</a>
+          <a href="#encadernacoes" data-i18n="nav_ways">Encadernações</a>
+          <a href="https://github.com/luizfelipermoraes/miolo" data-i18n="nav_code">Código</a>
+        </nav>
+        <div class="lang" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
+          <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
     </header>
 
-    <form id="bookbinder" name="bookbinder" class="app">
-      <main class="stage">
-        <load src="src/html/stage.html" />
-        <p class="credit" data-i18n="credit">
-          Este app é um fork do bookbinder-js, criado por momijizukamori e colaboradores a partir do
-          Bookbinder original.
-        </p>
-      </main>
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div class="hero-text">
+            <h1 data-i18n="hero_title">Imposição de PDF<br />para encadernação</h1>
+            <p class="text" data-i18n="hero_text">
+              O Miolo calcula o lugar de cada página na folha para que o livro fique na ordem depois
+              de dobrado.
+            </p>
+            <div class="actions">
+              <a class="btn btn-on-magenta" href="app/" data-i18n="open_browser"
+                >Abrir no navegador</a
+              >
+              <a
+                class="btn btn-outline"
+                href="https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.33"
+                  aria-hidden="true"
+                >
+                  <path d="M8 2V10.2M4.4 6.8L8 10.4L11.6 6.8M2.5 13.7H13.5" />
+                </svg>
+                <span data-i18n="download_mac">Baixar para Mac</span>
+              </a>
+            </div>
+            <p class="small" data-i18n="hero_note">
+              Grátis e de código aberto.<span class="wide"> No Mac, macOS 12 ou mais novo.</span>
+            </p>
+          </div>
+          <picture class="pile">
+            <source
+              media="(max-width: 760px)"
+              srcset="/src/site/img/pile-phone.svg"
+              width="342"
+              height="395"
+            />
+            <img
+              src="/src/site/img/pile.svg"
+              width="640"
+              height="801"
+              data-i18n-alt="hero_alt"
+              alt="Pilha de cadernos brancos, com um rosa saindo para a esquerda."
+            />
+          </picture>
+        </div>
+      </section>
 
-      <aside class="inspector" data-i18n-tooltip="settings_label" aria-label="Configurações">
-        <load src="src/html/presets.html" />
-        <load src="src/html/sig_format.html" />
-        <load src="src/html/printer.html" />
-        <load src="src/html/page_layout.html" />
-        <load src="src/html/file.html" />
-        <load src="src/html/source_manip.html" />
-        <load src="src/html/crop_box.html" />
+      <section class="app">
+        <div class="wrap">
+          <div class="app-text">
+            <h2 data-i18n="app_title">Veja as folhas antes <br />de gastar papel</h2>
+            <p class="text" data-i18n="app_text">
+              O Miolo desenha a frente e o verso de cada folha, com a dobra e os números das
+              páginas.<span class="wide">
+                Se os cadernos não derem para o livro inteiro, o app avisa antes de você
+                baixar.</span
+              >
+            </p>
+          </div>
+          <picture>
+            <source
+              media="(max-width: 760px) and (prefers-color-scheme: dark)"
+              srcset="/src/site/img/app-celular-escuro.webp"
+              width="390"
+              height="844"
+            />
+            <source
+              media="(max-width: 760px)"
+              srcset="/src/site/img/app-celular-claro.webp"
+              width="390"
+              height="844"
+            />
+            <source
+              media="(prefers-color-scheme: dark)"
+              srcset="/src/site/img/app-escuro.webp"
+              width="1440"
+              height="900"
+            />
+            <img
+              class="app-window"
+              src="/src/site/img/app-claro.webp"
+              width="1440"
+              height="900"
+              data-i18n-alt="app_alt"
+              alt="O Miolo com Dom Casmurro aberto: a pilha de cadernos e a frente e o verso de cada folha, com as páginas no lugar."
+            />
+          </picture>
+        </div>
+      </section>
 
-        <footer class="inspector-footer">
-          <button
-            type="button"
-            name="reset_settings"
-            id="reset_settings"
-            class="link-btn"
-            data-i18n-title="btn_reset_tooltip"
-          >
-            <span data-i18n="btn_reset">Restaurar padrões</span>
-          </button>
-          <span class="version">
-            <span>v%PACKAGE_VERSION%</span>
+      <section class="how" id="como-funciona">
+        <div class="wrap">
+          <h2 data-i18n="how_title">Como funciona</h2>
+          <ol class="steps">
+            <li>
+              <div class="step-art">
+                <img
+                  class="step-open"
+                  src="/src/site/img/step-open.svg"
+                  width="250"
+                  height="167"
+                  loading="lazy"
+                  data-i18n-alt="step_open_alt"
+                  alt="Pilha de quatro cadernos em cinza claro."
+                />
+              </div>
+              <h3 data-i18n="step_open">Abra o PDF</h3>
+              <p data-i18n="step_open_text">
+                O arquivo não sai do seu <span class="wide">computador</span
+                ><span class="phone">aparelho</span>, porque é nele que o Miolo roda.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <div class="sheet">
+                  <img
+                    src="/src/site/img/spread.webp"
+                    width="1000"
+                    height="704"
+                    loading="lazy"
+                    data-i18n-alt="step_check_alt"
+                    alt="Folha com as páginas 6 e 7 lado a lado e a dobra entre elas."
+                  />
+                  <div class="sheet-pages" aria-hidden="true"><span>6</span><span>7</span></div>
+                </div>
+              </div>
+              <h3 data-i18n="step_check">Confira as folhas</h3>
+              <p data-i18n="step_check_text">
+                Escolha a encadernação e o papel; o desenho muda a cada troca.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <svg
+                  class="nested"
+                  width="260"
+                  height="130"
+                  viewBox="0 0 260 130"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="12.18"
+                  role="img"
+                  data-i18n-tooltip="step_fold_alt"
+                  aria-label="Quatro folhas dobradas, uma dentro da outra, com a de dentro em magenta."
+                >
+                  <path d="M260 56.16H65A8.84 8.84 0 0 0 65 73.84H260" />
+                  <path d="M260 39.47H65A25.53 25.53 0 0 0 65 90.53H260" />
+                  <path d="M260 22.78H65A42.22 42.22 0 0 0 65 107.22H260" />
+                  <path d="M260 6.09H65A58.91 58.91 0 0 0 65 123.91H260" />
+                </svg>
+              </div>
+              <h3 data-i18n="step_fold">Imprima e dobre</h3>
+              <p data-i18n="step_fold_text">
+                Teste uma folha; se o verso sair de cabeça para baixo, o app diz o que mudar na
+                impressora.
+              </p>
+            </li>
+            <li>
+              <div class="step-art">
+                <img
+                  src="/src/site/img/step-stack.svg"
+                  width="250"
+                  height="167"
+                  loading="lazy"
+                  data-i18n-alt="step_stack_alt"
+                  alt="Pilha de quatro cadernos, com o primeiro em magenta."
+                />
+              </div>
+              <h3 data-i18n="step_stack">Empilhe e encaderne</h3>
+              <p data-i18n="step_stack_text">
+                Folhas dobradas e encaixadas formam um caderno. Ponha os cadernos na ordem e costure
+                um no outro.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="ways" id="encadernacoes">
+        <div class="wrap">
+          <div>
+            <h2 data-i18n="ways_title">Cinco jeitos de juntar as folhas</h2>
+            <p class="text wide" data-i18n="ways_text">
+              Nos quatro primeiros, cada face leva 2, 4, 8 ou 16 páginas, conforme a dobra.
+            </p>
+          </div>
+          <ul>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M27 4H6A5 5 0 0 0 6 14H27M27 7H3A2 2 0 0 0 3 11H27" />
+              </svg>
+              <h3 data-i18n="way_booklet">Livreto</h3>
+              <p data-i18n="way_booklet_text">
+                Um caderno só, preso na dobra com grampo ou costura. Bom para poucas folhas.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path
+                  d="M27 1.5H3A2 2 0 0 0 3 5.5H27M27 7H3A2 2 0 0 0 3 11H27M27 12.5H3A2 2 0 0 0 3 16.5H27"
+                />
+              </svg>
+              <h3 data-i18n="way_signatures">Cadernos</h3>
+              <p data-i18n="way_signatures_text">
+                Vários cadernos costurados, para livros mais grossos. O Miolo divide as folhas.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path
+                  d="M27 1.5H5A4 4 0 0 0 5 9.5H27M27 4H2.5A1.5 1.5 0 0 0 2.5 7H27M27 13H2.75A1.75 1.75 0 0 0 2.75 16.5H27"
+                />
+              </svg>
+              <h3 data-i18n="way_custom">Cadernos personalizados</h3>
+              <p data-i18n="way_custom_text">
+                Você define as folhas de cada caderno, como 10, 10 e 8.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M2 1V17M5 2H27M5 5.5H27M5 9H27M5 12.5H27M5 16H27" />
+              </svg>
+              <h3 data-i18n="way_perfect">Lombada quadrada</h3>
+              <p data-i18n="way_perfect_text">
+                Sem costura: empilhe as folhas dobradas e cole a lombada.
+              </p>
+            </li>
+            <li>
+              <svg
+                width="56"
+                height="36"
+                viewBox="0 0 28 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M8.5 1.7V16.3M14 1.7V16.3M19.5 1.7V16.3M3 9H25M3 1.7H25V16.3H3Z" />
+              </svg>
+              <h3 data-i18n="way_single">Folha única</h3>
+              <p data-i18n="way_single_text">Uma folha rende um zine de 8 páginas ou minilivros.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="get">
+        <div class="wrap">
+          <div>
+            <h2 data-i18n="web_title">No navegador</h2>
+            <p class="text" data-i18n="web_text">
+              Funciona sem instalar nada, no computador ou no celular, em português ou inglês.
+            </p>
+            <a class="btn btn-primary" href="app/" data-i18n="web_open">Abrir o Miolo</a>
+            <p class="small" data-i18n="web_note">
+              O navegador guarda seus ajustes para a próxima vez.
+            </p>
+          </div>
+          <div>
+            <h2 data-i18n="mac_title">No Mac</h2>
+            <p class="text" data-i18n="mac_text">
+              O download tem 2,3 MB e, depois dele, o app abre sem internet. Os PDFs vão para a
+              pasta que você escolher.
+            </p>
             <a
-              href="https://github.com/luizfelipermoraes/miolo"
-              target="_blank"
-              rel="noopener"
-              data-i18n="intro_repo_link"
-              >Código no GitHub</a
+              class="btn btn-primary"
+              href="https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg"
             >
-          </span>
-        </footer>
-      </aside>
-    </form>
+              <svg
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.33"
+                aria-hidden="true"
+              >
+                <path d="M8 2V10.2M4.4 6.8L8 10.4L11.6 6.8M2.5 13.7H13.5" />
+              </svg>
+              <span data-i18n="download_mac">Baixar para Mac</span>
+            </a>
+            <p class="small" data-i18n="mac_note">
+              macOS&nbsp;12 ou mais novo. O app ainda não tem certificado da Apple, por isso o Mac
+              avisa na primeira vez. Feche o aviso, abra Ajustes do Sistema (no macOS&nbsp;12,
+              Preferências do Sistema), vá em Privacidade e Segurança e clique em
+              Abrir&nbsp;Mesmo&nbsp;Assim.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer small">
+      <div class="wrap">
+        <load src="src/html/logo.html" />
+        <p data-i18n="credit">
+          Feito por Felipe Moraes a partir do
+          <a href="https://github.com/momijizukamori/bookbinder-js">bookbinder-js</a>, de
+          momijizukamori e
+          <a href="https://github.com/momijizukamori/bookbinder-js/graphs/contributors"
+            >colaboradores</a
+          >, que nasceu do
+          <a href="http://quantumelephant.co.uk/bookbinder/bookbinder.html">Bookbinder</a> original.
+          A lógica de imposição vem desse trabalho.
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/luizfelipermoraes/miolo" data-i18n="source"
+            >Código no GitHub</a
+          >
+          <a href="https://github.com/luizfelipermoraes/miolo/blob/main/LICENSE" data-i18n="licence"
+            >Licença MPL 2.0</a
+          >
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

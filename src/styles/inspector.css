@@ -1,0 +1,293 @@
+/* The settings panel's contents (src/html/*.html); where the panel sits belongs to the page. */
+.set-presets,
+.set-section,
+.set-reset {
+  padding-inline: 20px;
+}
+
+.set-presets,
+.set-section {
+  border-bottom: 1px solid var(--line);
+}
+
+.set-presets {
+  padding-block: 12px;
+}
+
+.preset-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.preset-row .btn-quiet {
+  margin-right: -9px;
+}
+
+/* The list covers the row, so all of it opens the presets; the texts under it are what shows */
+.preset-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: var(--control);
+  padding: 0 7px 0 10px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+}
+
+.preset-label::after {
+  content: ':\00a0';
+}
+
+.preset-current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-field select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preset-field:has(select:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+#preset_naming .btn-secondary {
+  margin-left: 4px;
+}
+
+/* A section folds into a row with its title and, on the right, what is set in it */
+.set-section > summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 43px;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.set-section > summary::-webkit-details-marker,
+.set-help > summary::-webkit-details-marker {
+  display: none;
+}
+
+.set-section > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.set-section > summary h2 {
+  flex: none;
+}
+
+.set-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-summary.field-error {
+  color: var(--error);
+}
+
+.set-section > summary .icon {
+  color: var(--text-2);
+}
+
+.set-section[open] > summary {
+  height: 48px;
+  padding-top: 6px;
+}
+
+.set-section[open] > summary .set-summary {
+  visibility: hidden;
+}
+
+/* open, the arrow only shows to a pointer or the keyboard: the title is enough to read the panel */
+.set-section[open] > summary .icon {
+  opacity: 0;
+  transform: rotate(90deg);
+}
+
+.set-section[open] > summary:focus-visible .icon {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .set-section:not([open]) > summary:hover {
+    background: var(--selected);
+  }
+
+  .set-section[open] > summary:hover .icon {
+    opacity: 1;
+  }
+}
+
+.set-body,
+.set-single,
+.set-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.set-body {
+  padding-block: 1px 16px;
+}
+
+/* the chosen option's band reaches past the column, so its text stays aligned with the rest */
+.set-options {
+  margin-inline: -8px;
+}
+
+/* only the slot with the unit in it takes room */
+[data-unit-slot] {
+  display: contents;
+}
+
+.set-singles {
+  display: grid;
+  gap: 3px;
+  padding: 4px 0 4px 20px;
+}
+
+.set-singles .check small {
+  margin-top: 5px;
+}
+
+.set-checks {
+  display: grid;
+  gap: 4px;
+}
+
+.set-section .btn {
+  justify-self: start;
+}
+
+.set-note {
+  text-wrap: pretty;
+}
+
+.set-help > summary {
+  width: fit-content;
+  padding-block: 4px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.set-help[open] > summary {
+  margin-bottom: 8px;
+}
+
+.set-help ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+  list-style: decimal;
+}
+
+.set-help p {
+  margin-bottom: 6px;
+}
+
+.set-reset {
+  padding-block: 12px;
+}
+
+.set-reset .btn {
+  margin-left: -9px;
+}
+
+.set-narrow {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .set-presets,
+  .set-section,
+  .set-reset {
+    margin-inline: 16px;
+    padding-inline: 0;
+  }
+
+  .set-presets {
+    padding-block: 2px;
+  }
+
+  .preset-field {
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .preset-label {
+    font-weight: 600;
+  }
+
+  .preset-label::after {
+    content: none;
+  }
+
+  .preset-current {
+    color: var(--text-2);
+    text-align: right;
+  }
+
+  .preset-field .icon {
+    color: var(--text-2);
+    transform: rotate(-90deg);
+  }
+
+  .set-section > summary {
+    height: 47px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .set-options {
+    margin-inline: 0;
+  }
+
+  .set-section .row:not(.row-auto) {
+    grid-template-columns: 114px minmax(0, 1fr);
+  }
+
+  .set-help > summary {
+    padding-block: 11px;
+  }
+
+  .set-help[open] > summary {
+    margin-bottom: 0;
+  }
+
+  .set-wide {
+    display: none;
+  }
+
+  .set-narrow {
+    display: inline;
+  }
+}
+
+/* "Frente e verso" no longer fits half the control beside its label */
+@media (max-width: 389px) {
+  .set-section .row:not(.row-auto) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

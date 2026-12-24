@@ -58,106 +58,95 @@ export function matchesPreset(preset, configuration) {
 }
 
 /**
- * Lists the saved presets above the settings: a click applies one, and the current settings can be saved under a name.
+ * The presets row: a list to apply one, and a button that saves the current settings under a name
+ * or, while they are a saved preset's, deletes it.
+ * @param {HTMLElement} root - src/html/presets.html
  * @param {object} options
  * @param {() => object} options.read - the current configuration
  * @param {(settings: object) => void} options.apply - puts a preset's settings in the form
  * @param {() => string} options.suggestName - a name that describes the current settings
- * @returns {() => void} re-renders the list, marking the preset the current settings match
+ * @returns {() => void} re-renders the row for the current settings and language
  */
-export function setupPresets({ read, apply, suggestName }) {
-  const list = document.getElementById('preset_list');
-  const empty = document.getElementById('presets_empty');
-  const newButton = document.getElementById('preset_new');
-  const form = document.getElementById('preset_form');
-  const nameInput = document.getElementById('preset_name');
+export function setupPresets(root, { read, apply, suggestName }) {
+  const find = (id) => root.querySelector(`#${id}`);
+  const [row, select, shown, action] = ['row', 'select', 'current', 'action'].map((id) =>
+    find(`preset_${id}`)
+  );
+  const naming = find('preset_naming');
+  const nameInput = find('preset_name');
   let presets = loadPresets();
-  let added = null; // the preset just saved, which animates in once
-
-  const renderItem = (preset, current) => {
-    const item = document.createElement('li');
-    item.className = 'preset';
-    item.classList.toggle('is-new', preset.name === added);
-
-    const applyButton = document.createElement('button');
-    applyButton.type = 'button';
-    applyButton.className = 'preset-apply';
-    applyButton.textContent = preset.name;
-    applyButton.title = preset.name;
-    applyButton.setAttribute('aria-pressed', matchesPreset(preset, current));
-    applyButton.addEventListener('click', () => apply(preset.settings));
-
-    // Deleting takes a second click within 3 s, like restoring the defaults
-    const deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.className = 'preset-delete';
-    deleteButton.setAttribute('aria-label', i18n.t('preset_delete', { name: preset.name }));
-    deleteButton.innerHTML =
-      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
-    let disarm;
-    deleteButton.addEventListener('click', () => {
-      if (!item.classList.contains('is-armed')) {
-        item.classList.add('is-armed');
-        deleteButton.textContent = i18n.t('preset_delete_confirm');
-        disarm = setTimeout(render, 3000);
-        return;
-      }
-      clearTimeout(disarm);
-      presets = withoutPreset(presets, preset.name);
-      savePresets(presets);
-      render();
-      newButton.focus();
-    });
-
-    item.append(applyButton, deleteButton);
-    return item;
-  };
+  let current; // the saved preset the settings match
+  let disarm;
 
   const render = () => {
-    const current = read();
-    list.replaceChildren(...presets.map((preset) => renderItem(preset, current)));
-    empty.hidden = presets.length > 0;
-    added = null;
+    clearTimeout(disarm);
+    disarm = null;
+    const configuration = read();
+    current = presets.find((preset) => matchesPreset(preset, configuration));
+    const none = i18n.t('set_preset_none');
+    select.replaceChildren(
+      ...(current ? [] : [new Option(none, '')]),
+      ...presets.map((preset) => new Option(preset.name, preset.name))
+    );
+    select.value = current?.name ?? '';
+    shown.textContent = current?.name ?? none;
+    action.textContent = i18n.t(current ? 'set_preset_delete' : 'preset_save');
+    if (current) {
+      action.setAttribute('aria-label', i18n.t('preset_delete', { name: current.name }));
+    } else {
+      action.removeAttribute('aria-label');
+    }
   };
 
-  const openForm = () => {
-    form.hidden = false;
-    newButton.hidden = true;
+  const showNaming = (open) => {
+    naming.hidden = !open;
+    row.hidden = open;
+    if (!open) return action.focus();
     nameInput.value = suggestName();
     nameInput.focus();
     nameInput.select();
   };
 
-  const closeForm = () => {
-    form.hidden = true;
-    newButton.hidden = false;
-    newButton.focus();
+  const store = (next) => {
+    presets = next;
+    savePresets(presets);
+    render();
   };
 
   const save = () => {
     const name = nameInput.value.trim();
     if (!name) return nameInput.focus();
-    presets = withPreset(presets, name, read());
-    savePresets(presets);
-    added = name;
-    closeForm();
-    render();
+    store(withPreset(presets, name, read()));
+    showNaming(false);
   };
 
-  newButton.addEventListener('click', openForm);
-  document.getElementById('preset_confirm').addEventListener('click', save);
-  document.getElementById('preset_cancel').addEventListener('click', closeForm);
+  // deleting takes a second click within 3 s: there is no undo for it
+  const remove = () => {
+    if (disarm) return store(withoutPreset(presets, current.name));
+    action.textContent = i18n.t('preset_delete_confirm');
+    action.setAttribute('aria-label', `${i18n.t('preset_delete', { name: current.name })}?`);
+    disarm = setTimeout(render, 3000);
+  };
+
+  select.addEventListener('change', () => {
+    const chosen = presets.find((preset) => preset.name === select.value);
+    if (!chosen) return;
+    apply(chosen.settings);
+    // the form may correct an old preset (a rounded paper, the zine's printing): keep what it applies
+    if (!matchesPreset(chosen, read())) store(withPreset(presets, chosen.name, read()));
+  });
+  action.addEventListener('click', () => (current ? remove() : showNaming(true)));
+  find('preset_confirm').addEventListener('click', save);
+  find('preset_cancel').addEventListener('click', () => showNaming(false));
   nameInput.addEventListener('keydown', (e) => {
-    // Enter would submit the settings form and reload the page
     if (e.key === 'Enter') {
-      e.preventDefault();
+      e.preventDefault(); // it would submit the form
       save();
     } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeForm();
+      e.stopPropagation(); // the phone's sheet closes on Escape too
+      showNaming(false);
     }
   });
 
-  render();
   return render;
 }

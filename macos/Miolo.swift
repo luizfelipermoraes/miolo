@@ -50,6 +50,9 @@ enum Preferences {
   /// "system", "light" or "dark"
   static var theme: String { UserDefaults.standard.string(forKey: "theme") ?? "system" }
 
+  /// "magenta", "black" or "white"
+  static var icon: String { UserDefaults.standard.string(forKey: "icon") ?? "magenta" }
+
   /// The app's appearance; the page's light or dark styles follow it through WebKit.
   static var appearance: NSAppearance? {
     switch theme {
@@ -64,41 +67,43 @@ enum Preferences {
   }
 }
 
+/// The magenta icon is the bundle's own; the others sit beside it.
+func iconImage(_ name: String) -> NSImage? {
+  Bundle.main.image(forResource: name == "magenta" ? "AppIcon" : "AppIcon-\(name)")
+}
+
 func localized(_ portuguese: String, _ english: String) -> String {
   Preferences.usesPortuguese ? portuguese : english
 }
 
-/// The site's top bar (logo, tagline, privacy note, language) has no place in a native window: the Dock
-/// and menu carry the name, and the language comes from Settings. The window controls float over the
-/// page instead, so the top strip makes room for them and moves the window like a title bar would.
-/// The credit under the drop zone moves to Settings > Credits.
+/// The page's top bar serves as the window's title bar: the window controls float over its left end, and
+/// dragging it moves the window. The logo and the language have no place there: the Dock and menu carry
+/// the name, and the language comes from Settings. The credit moves to Settings > Credits.
 func nativeChromeScript() -> String {
   """
   localStorage.setItem('bookbinder_lang', '\(Preferences.usesPortuguese ? "pt" : "en")');
   const style = document.createElement('style');
   // :root raises specificity: this runs before the page's own stylesheet, which would otherwise win.
   style.textContent = `
-    :root .topbar, :root .credit { display: none; }
-    :root .stage { padding-top: 44px; }
-    /* without the credit below it, the empty drop zone needs its own bottom margin, as wide as the sides */
-    :root body:not([data-state='loaded']) .stage { padding-bottom: clamp(20px, 4vw, 56px); }
-    @media (min-width: 961px) { :root .inspector { top: 0; height: 100dvh; } }
+    :root .brand, :root .topbar .lang, :root .file-menu .lang, :root .credit { display: none; }
+    :root .topbar { padding-left: 84px; }
+    :root .topbar-file::before { display: none; }
   `;
   document.documentElement.append(style);
   document.addEventListener('mousedown', (event) => {
     const interactive = event.target.closest('a, button, input, select, summary, label, iframe');
-    if (event.button === 0 && event.clientY < 40 && !interactive) {
+    if (event.button === 0 && event.target.closest('.topbar') && !interactive) {
       window.webkit.messageHandlers.titleBar.postMessage(event.detail === 2 ? 'double-click' : 'drag');
     }
   });
   """
 }
 
-/// The page's --bg token, in light and dark.
-let paperColor = NSColor(name: nil) { appearance in
+/// The page's --desk token, in light and dark.
+let deskColor = NSColor(name: nil) { appearance in
   appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    ? NSColor(srgbRed: 26 / 255, green: 21 / 255, blue: 18 / 255, alpha: 1)
-    : NSColor(srgbRed: 247 / 255, green: 244 / 255, blue: 238 / 255, alpha: 1)
+    ? NSColor(srgbRed: 31 / 255, green: 33 / 255, blue: 35 / 255, alpha: 1)
+    : NSColor(srgbRed: 218 / 255, green: 221 / 255, blue: 224 / 255, alpha: 1)
 }
 
 @MainActor
@@ -114,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.appearance = Preferences.appearance
+    NSApp.applicationIconImage = iconImage(Preferences.icon)
     let config = WKWebViewConfiguration()
     let web = Bundle.main.resourceURL!.appendingPathComponent("web")
     config.setURLSchemeHandler(BundleSchemeHandler(root: web), forURLScheme: "app")
@@ -134,7 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     webView = AppWebView(frame: .zero, configuration: config)
     webView.navigationDelegate = self
     webView.uiDelegate = self
-    // Let the window's paper color show until the page paints, instead of a white flash.
+    // Let the window's own color show until the page paints, instead of a white flash.
     webView.setValue(false, forKey: "drawsBackground")
 
     window = NSWindow(
@@ -144,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     window.title = "Miolo"
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
-    window.backgroundColor = paperColor
+    window.backgroundColor = deskColor
     window.minSize = NSSize(width: 420, height: 560)
     window.contentView = webView
     window.center()
@@ -153,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     NSApp.activate(ignoringOtherApps: true)
 
     // The host keeps the app’s old name: it is the origin the saved settings and presets belong to.
-    webView.load(URLRequest(url: URL(string: "app://bookbinder/")!))
+    webView.load(URLRequest(url: URL(string: "app://bookbinder/app/index.html")!))
     if selfTestPDF != nil {
       DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.finishSelfTest("FAIL timed out") }
     }
@@ -269,25 +275,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
     snapshotSettings()
     let script = """
-      for (let i = 0; i < 100 && !document.getElementById('setup_summary').textContent; i++) {
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      // space under the empty drop zone, before the PDF goes in
-      const dropGap = Math.round(innerHeight - document.getElementById('dropzone').getBoundingClientRect().bottom);
+      const until = async (ready) => {
+        for (let i = 0; i < 100 && !ready(); i++) await new Promise((r) => setTimeout(r, 100));
+      };
+      await until(() => document.querySelector('.set-summary')?.textContent);
       const bytes =Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const dt = new DataTransfer();
       dt.items.add(new File([bytes], name, { type: 'application/pdf' }));
       const input = document.getElementById('input_file');
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      for (let i = 0; i < 100 && document.body.dataset.state !== 'loaded'; i++) {
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      await new Promise((r) => setTimeout(r, 500));
+      await until(() => document.body.dataset.state === 'loaded');
+      // the page drawings come from a worker, the part most likely to break under app://
+      await until(() => document.querySelector('.sheet-page canvas'));
       localStorage.setItem('bookbinder_selftest', '1');
       document.getElementById('generate').click();
-      const bar = document.querySelector('.topbar');
-      return `state=${document.body.dataset.state} sheets=${document.getElementById('total_sheets').textContent} storage=${localStorage.getItem('bookbinder_selftest')} topbar=${getComputedStyle(bar).display} credit=${getComputedStyle(document.querySelector('.credit')).display} stageTop=${getComputedStyle(document.querySelector('.stage')).paddingTop} dropGap=${dropGap} lang=${document.documentElement.lang} dark=${matchMedia('(prefers-color-scheme: dark)').matches} error=${document.getElementById('file_error').textContent} js=${window.__errors.join(' | ')}`;
+      document.getElementById('dl_save').click();
+      const shown = (selector) => getComputedStyle(document.querySelector(selector)).display;
+      return `state=${document.body.dataset.state} title=${document.getElementById('book_title').textContent} drawings=${document.querySelectorAll('.sheet-page canvas').length} storage=${localStorage.getItem('bookbinder_selftest')} brand=${shown('.brand')} lang=${document.documentElement.lang} dark=${matchMedia('(prefers-color-scheme: dark)').matches} js=${window.__errors.join(' | ')}`;
       """
     webView.callAsyncJavaScript(
       script, arguments: ["b64": data.base64EncodedString(), "name": pdf.lastPathComponent],
@@ -343,6 +348,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
   var settingsWindow: NSWindow?
   static let languages = ["system", "pt", "en"]
   static let themes = ["system", "light", "dark"]
+  static let icons = ["magenta", "black", "white"]
+  var iconChoices: [IconChoice] = []
+  weak var creditsIcon: NSImageView?
 
   @objc func showSettings(_ sender: Any?) {
     if settingsWindow == nil {
@@ -385,7 +393,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     window.title = pages[selected].0
   }
 
-  /// Language, theme and what happens to a download, aligned to the left.
+  /// Language, theme, icon and what happens to a download, aligned to the left.
   func generalSettingsView() -> NSView {
     let language = popUp(
       [localized("Sistema", "System"), "Português", "English"],
@@ -393,6 +401,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let theme = popUp(
       [localized("Sistema", "System"), localized("Claro", "Light"), localized("Escuro", "Dark")],
       selected: Self.themes.firstIndex(of: Preferences.theme), action: #selector(themeChanged(_:)))
+
+    let iconNames = [localized("Magenta", "Magenta"), localized("Preto", "Black"), localized("Branco", "White")]
+    iconChoices = zip(Self.icons, iconNames).map { name, title in
+      let choice = IconChoice(title: title, target: self, action: #selector(iconChanged(_:)))
+      let image = iconImage(name)?.copy() as? NSImage
+      image?.size = NSSize(width: 56, height: 56)
+      choice.image = image
+      choice.state = name == Preferences.icon ? .on : .off
+      return choice
+    }
+    let icons = NSStackView(views: iconChoices)
+    icons.spacing = 12
+    icons.setAccessibilityRole(.radioGroup)
+    icons.setAccessibilityLabel(localized("Ícone", "Icon"))
 
     // Radio buttons sharing an action and a superview act as one group.
     let ask = NSButton(
@@ -431,6 +453,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let grid = NSGridView(views: [
       [NSTextField(labelWithString: localized("Idioma:", "Language:")), language],
       [NSTextField(labelWithString: localized("Tema:", "Theme:")), theme],
+      [NSTextField(labelWithString: localized("Ícone:", "Icon:")), icons],
       [NSTextField(labelWithString: localized("Ao baixar:", "Downloads:")), ask],
       [NSGridCell.emptyContentView, downloads],
       [NSGridCell.emptyContentView, open],
@@ -441,12 +464,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     grid.rowAlignment = .firstBaseline
     grid.columnSpacing = 8
     grid.rowSpacing = 8
-    grid.row(at: 2).topPadding = 14
-    grid.row(at: 4).topPadding = 6
+    // the label sits level with the middle of the icons, above their names
+    grid.row(at: 2).rowAlignment = .none
+    grid.row(at: 2).yPlacement = .center
+    grid.row(at: 2).topPadding = 6
+    grid.row(at: 3).topPadding = 10
+    grid.row(at: 5).topPadding = 6
     // the hint's box has no baseline; it sits right under the checkbox
-    grid.row(at: 5).rowAlignment = .none
-    grid.row(at: 5).yPlacement = .top
-    grid.row(at: 5).topPadding = -2
+    grid.row(at: 6).rowAlignment = .none
+    grid.row(at: 6).yPlacement = .top
+    grid.row(at: 6).topPadding = -2
     // hugs its content, so the form sits at the top left instead of stretching to fill the tab
     grid.setContentHuggingPriority(.defaultHigh, for: .vertical)
     grid.setContentHuggingPriority(.defaultHigh, for: .horizontal)
@@ -460,6 +487,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
   func creditsView() -> NSView {
     let icon = NSImageView(image: NSApp.applicationIconImage)
     icon.imageScaling = .scaleProportionallyUpOrDown
+    creditsIcon = icon
     NSLayoutConstraint.activate([
       icon.widthAnchor.constraint(equalToConstant: 72), icon.heightAnchor.constraint(equalToConstant: 72),
     ])
@@ -568,12 +596,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     NSApp.appearance = Preferences.appearance
   }
 
+  @objc func iconChanged(_ sender: IconChoice) {
+    for choice in iconChoices { choice.state = choice === sender ? .on : .off }
+    UserDefaults.standard.set(Self.icons[iconChoices.firstIndex(of: sender) ?? 0], forKey: "icon")
+    NSApp.applicationIconImage = iconImage(Preferences.icon)
+    creditsIcon?.image = NSApp.applicationIconImage
+    // macos/DockTile.swift shows it in the Dock while the app is closed
+    DistributedNotificationCenter.default().postNotificationName(
+      Notification.Name("io.github.felipemoraesdesign.bookbinder.icon"), object: nil, deliverImmediately: true)
+  }
+
   @objc func saveLocationChanged(_ sender: NSButton) {
     UserDefaults.standard.set(sender.tag == 1, forKey: "saveToDownloads")
   }
 
   @objc func openWhenDoneChanged(_ sender: NSButton) {
     UserDefaults.standard.set(sender.state == .on, forKey: "openWhenDone")
+  }
+}
+
+/// One of the app icons in Settings: a radio button drawn as the icon over its name.
+final class IconChoice: NSButton {
+  convenience init(title: String, target: AnyObject, action: Selector) {
+    self.init(frame: .zero)
+    self.title = title
+    self.target = target
+    self.action = action
+    setButtonType(.pushOnPushOff)
+    isBordered = false
+    imagePosition = .imageAbove
+    font = .systemFont(ofSize: 11)
+    contentTintColor = .labelColor
+    let cell = cell as? NSButtonCell
+    cell?.showsStateBy = []
+    cell?.highlightsBy = []
+    setAccessibilityRole(.radioButton)
+  }
+
+  override var state: NSControl.StateValue { didSet { needsDisplay = true } }
+
+  override func draw(_ dirtyRect: NSRect) {
+    super.draw(dirtyRect)
+    guard state == .on, let cell = cell as? NSButtonCell else { return }
+    let ring = NSBezierPath(
+      roundedRect: cell.imageRect(forBounds: bounds).insetBy(dx: 1, dy: 1), xRadius: 14, yRadius: 14)
+    ring.lineWidth = 2
+    NSColor.controlAccentColor.setStroke()
+    ring.stroke()
   }
 }
 

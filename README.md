@@ -8,16 +8,16 @@
 **Imposição de páginas para encadernação artesanal.**
 Envie um PDF, escolha o formato e baixe as folhas prontas para imprimir, dobrar e costurar.
 
-[![Abrir no navegador](https://img.shields.io/badge/abrir_no_navegador-8B2A2A?style=for-the-badge)](https://luizfelipermoraes.github.io/miolo/)
-[![Baixar para Mac](https://img.shields.io/badge/baixar_para_Mac-1F1A17?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg)
+[![Abrir no navegador](https://img.shields.io/badge/abrir_no_navegador-17181A?style=for-the-badge)](https://luizfelipermoraes.github.io/miolo/app/)
+[![Baixar para Mac](https://img.shields.io/badge/baixar_para_Mac-17181A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg)
 
-[![Versão](https://img.shields.io/github/v/release/luizfelipermoraes/miolo?label=vers%C3%A3o&color=8B2A2A)](https://github.com/luizfelipermoraes/miolo/releases/latest)
+[![Versão](https://img.shields.io/github/v/release/luizfelipermoraes/miolo?label=vers%C3%A3o&color=17181A)](https://github.com/luizfelipermoraes/miolo/releases/latest)
 [![Licença MPL 2.0](https://img.shields.io/badge/licen%C3%A7a-MPL_2.0-555)](LICENSE)
 [![Testes](https://github.com/luizfelipermoraes/miolo/actions/workflows/test.yml/badge.svg)](https://github.com/luizfelipermoraes/miolo/actions/workflows/test.yml)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/miolo-escuro.png">
-  <img src="docs/img/miolo-claro.png" alt="O Miolo com um PDF de 120 páginas: o livro dividido em 8 cadernos de 4 folhas e a frente e o verso da primeira folha desenhados com as páginas no lugar.">
+  <img src="docs/img/miolo-claro.png" alt="O Miolo com um PDF de 254 páginas: a pilha com os 17 cadernos do livro, a frente e o verso das folhas do primeiro caderno e as opções de encadernação.">
 </picture>
 
 [English](#english) · [Recursos](#recursos) · [Instalar no Mac](#instalar-no-mac) · [Desenvolvimento](#desenvolvimento) · [Contribuir](CONTRIBUTING.md)
@@ -32,14 +32,15 @@ Miolo é o bloco de páginas do livro antes da capa. Para chegar nele, as págin
 
 ## Recursos
 
-- **Formatos de encadernação:** livreto (um caderno só), cadernos do mesmo tamanho, cadernos com tamanhos à sua escolha e lombada quadrada (folhas soltas, coladas).
+- **Formatos de encadernação:** livreto (um caderno só), cadernos do mesmo tamanho, cadernos com tamanhos à sua escolha e lombada quadrada (folhas dobradas, empilhadas e coladas).
 - **Folha única:** zine de 8 páginas, terços e miniaturas de 16 a 60 páginas por face.
 - **Dobras:** fólio, quarto, oitavo e 16º (2, 4, 8 ou 16 páginas por face da folha).
 - **Papel:** 57 tamanhos (séries A e B, JIS, formatos de livro, América do Norte, cartões) ou um tamanho personalizado, em mm, cm, polegadas ou pontos.
 - **Impressão:** frente e verso num arquivo só, ou frentes e versos separados para impressoras de uma face.
 - **Ajustes finos:** escala, posição, margens extras, rotação das páginas, intervalo de páginas e folhas de guarda.
 - **Marcas:** dobra, corte, ordem dos cadernos, borda do PDF e furos para costura.
-- **Conferência:** resumo do livro (folhas, cadernos, páginas), desenho da primeira folha com as páginas no lugar, aviso quando a escala muda o tamanho do texto e prévia do PDF.
+- **Conferência:** a pilha de cadernos do livro, a frente e o verso de cada folha com as páginas do seu PDF no lugar, aviso quando a escala muda o tamanho do texto e prévia do PDF.
+- **Guia de impressão:** o passo a passo do seu livro, da folha de teste à costura ou à cola, com a borda certa para virar o papel.
 - **Predefinições:** salve as configurações que mais usa. Elas também ficam no endereço da página, que pode ser guardado ou compartilhado.
 
 ## Instalar no Mac
@@ -63,7 +64,7 @@ npm install
 npm run dev
 ```
 
-O app abre em http://localhost:5173/miolo/ e recarrega sozinho a cada mudança.
+A página de apresentação abre em http://localhost:5173/miolo/ e o app em http://localhost:5173/miolo/app/. As duas recarregam sozinhas a cada mudança.
 
 | Comando             | O que faz                                            |
 | ------------------- | ---------------------------------------------------- |
@@ -94,8 +95,9 @@ macos/build/Miolo.app/Contents/MacOS/Miolo --self-test "$PWD/docs/example_page_n
 ### Estrutura
 
 ```
-index.html     página principal do app web
-src/           imposição (book.js, signatures.js), interface (html/), traduções (locales/)
+index.html     página de apresentação
+app/           página do app web
+src/           imposição (book.js, signatures.js), interface (html/, ui/, styles/), página de apresentação (site/), traduções (locales/)
 public/        ícones e imagens servidos como estão
 macos/         app nativo para Mac, em Swift, e o empacotamento em .dmg
 docs/          PDFs de exemplo para conferir as imposições
@@ -124,7 +126,7 @@ O nome e a marca Miolo são só deste fork. O Miolo não é a versão oficial do
 
 Miolo imposes PDF pages for hand bookbinding: upload a PDF, pick a format and download sheets ready to print, fold and sew. Everything runs on your computer and the PDF is never uploaded. The interface is available in Portuguese and English.
 
-- **Use it in the browser:** [luizfelipermoraes.github.io/miolo](https://luizfelipermoraes.github.io/miolo/)
+- **Use it in the browser:** [luizfelipermoraes.github.io/miolo/app](https://luizfelipermoraes.github.io/miolo/app/)
 - **Download for Mac:** [Miolo.dmg](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg). Drag it to Applications. The first time, macOS can't verify the app: open **System Settings → Privacy & Security** and click **Open Anyway**. Apple silicon and Intel, macOS 12 or later.
 
 Formats include booklets, signatures of equal or custom sizes, perfect binding and single-sheet zines, folded as folio, quarto, octavo or sextodecimo, on 57 paper sizes or a custom one. Miolo is a fork of [bookbinder-js](https://github.com/momijizukamori/bookbinder-js), licensed under the [MPL 2.0](LICENSE). See the [contributing guide](CONTRIBUTING.md) to get involved.

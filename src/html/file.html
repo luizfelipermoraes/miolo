@@ -1,46 +1,40 @@
-<details class="panel">
-  <summary><span data-i18n="file_info_title">Páginas e arquivos</span></summary>
-  <div class="panel-body">
-    <label class="field" for="page_range">
-      <span class="field-label" data-i18n="page_range">Intervalo de páginas</span>
-      <input
-        type="text"
-        name="page_range"
-        id="page_range"
-        data-i18n-placeholder="page_range_placeholder"
-        placeholder="Todas as páginas"
-        aria-describedby="page_range_help"
-      />
-      <small class="hint" id="page_range_help" data-i18n="page_range_help"
-        >Opcional. Ex.: 1-8 ou 1,3,5-7.</small
-      >
-    </label>
+<details class="set-section" id="set_pages">
+  <summary>
+    <h2 class="t-group" data-i18n="set_pages">Páginas do PDF</h2>
+    <span class="set-summary"></span>
+    <i data-icon="chevron-right"></i>
+  </summary>
+  <div class="set-body">
+    <div class="set-field">
+      <div class="row">
+        <label class="row-label" for="page_range" data-i18n="set_range">Intervalo</label>
+        <input
+          type="text"
+          class="input"
+          id="page_range"
+          name="page_range"
+          autocomplete="off"
+          data-i18n-placeholder="page_range_placeholder"
+          placeholder="Todas as páginas"
+          aria-describedby="page_range_note"
+        />
+      </div>
+      <p class="set-note field-error" id="page_range_note" role="status" hidden></p>
+    </div>
 
-    <label class="field">
-      <span class="field-label" data-i18n="add_flyleafs">Folhas de guarda</span>
-      <span class="field-unit">
-        <input type="number" name="flyleafs" value="1" min="0" aria-describedby="flyleafs_help" />
-        <span data-i18n="sheets_unit">folhas</span>
+    <div class="row row-auto" data-when="folded">
+      <label class="row-label" for="flyleafs" data-i18n="add_flyleafs">Folhas de guarda</label>
+      <span class="stepper">
+        <button type="button" data-step="-1" data-i18n-tooltip="set_less" aria-label="Diminuir">
+          <i data-icon="minus"></i>
+        </button>
+        <input type="number" id="flyleafs" name="flyleafs" min="0" max="20" value="1" />
+        <button type="button" data-step="1" data-i18n-tooltip="set_more" aria-label="Aumentar">
+          <i data-icon="plus"></i>
+        </button>
       </span>
-      <small class="hint" id="flyleafs_help" data-i18n="flyleafs_tooltip"
-        >Folhas em branco no começo e no fim do livro.</small
-      >
-    </label>
+    </div>
 
-    <label class="field" for="print_file">
-      <span class="field-label" data-i18n="generated_files">O que baixar</span>
-      <select name="print_file" id="print_file">
-        <option value="aggregated" data-i18n="gen_aggregated">Só o arquivo completo</option>
-        <option value="both" selected data-i18n="gen_both">
-          Arquivo completo + um por caderno
-        </option>
-        <option value="signatures" data-i18n="gen_signatures">Só os arquivos por caderno</option>
-      </select>
-    </label>
-
-    <p class="callout" data-i18n="file_warning">
-      A página 1 do PDF sai sempre à direita. A primeira página dupla impressa é 2–3: pares à
-      esquerda, ímpares à direita.
-    </p>
+    <load src="src/html/source_manip.html" />
   </div>
 </details>

@@ -1,0 +1,324 @@
+/* The print guide: numbered steps, one open at a time. Printed, all of them. */
+.guide-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.guide-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 11px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-steps {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.guide-step.is-open {
+  background: var(--selected);
+}
+
+.guide-step h3 {
+  font: inherit;
+}
+
+.guide-toggle {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+}
+
+.guide-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.is-open .guide-toggle,
+.is-done .guide-toggle {
+  color: var(--text);
+}
+
+.is-open .guide-toggle {
+  min-height: 0;
+  padding-top: 14px;
+  padding-bottom: 4px;
+}
+
+@media (hover: hover) {
+  .guide-toggle:hover {
+    color: var(--text);
+  }
+}
+
+.guide-number {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  border: 1.5px solid var(--outline);
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.is-open .guide-number {
+  border: 2px solid var(--text);
+}
+
+.is-done .guide-number {
+  color: var(--on-text);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.is-done .guide-number > span {
+  display: none;
+}
+
+.guide-body {
+  display: none;
+  gap: 12px;
+  justify-items: start;
+  padding: 0 20px 18px 56px;
+  overflow-wrap: anywhere;
+}
+
+.is-open .guide-body {
+  display: grid;
+}
+
+.guide-file {
+  font-weight: 500;
+}
+
+.guide-figure {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.guide-figure p {
+  display: grid;
+  gap: 4px;
+  text-wrap: balance;
+}
+
+.guide-label {
+  color: var(--guide-text);
+  font-weight: 600;
+}
+
+.guide-sheet {
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+
+.guide-paper {
+  fill: var(--paper);
+  stroke: var(--outline);
+}
+
+.guide-sheet path {
+  fill: none;
+}
+
+.guide-lines {
+  stroke: var(--outline);
+  stroke-width: 1.4;
+}
+
+.guide-fold {
+  stroke: var(--guide-paper);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+
+.guide-edge {
+  stroke: var(--guide-paper);
+  stroke-width: 3;
+}
+
+.guide-cut {
+  stroke: var(--guide-paper);
+  stroke-width: 3;
+}
+
+.guide-sheet text {
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+
+.guide-nested {
+  max-width: 100%;
+}
+
+.guide-nested path {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 7.5;
+}
+
+.guide-nested .is-first {
+  stroke: var(--guide);
+}
+
+.guide-foot {
+  flex: none;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .guide-head {
+    height: 60px;
+    padding: 0 8px 0 16px;
+  }
+
+  .guide-head h2 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .guide-toggle {
+    grid-template-columns: 28px minmax(0, 1fr);
+    min-height: 56px;
+    padding: 0 16px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .guide-number {
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .guide-body {
+    gap: 14px;
+    padding: 0 16px 20px 56px;
+  }
+
+  .guide-foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+/* With the guide open, printing the page prints the guide alone, every step open, in black. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body[data-side='guide'] {
+    display: block;
+    height: auto;
+    overflow: visible;
+    color: black;
+    background: white;
+  }
+
+  body[data-side='guide'] > :not(.guide) {
+    display: none !important;
+  }
+
+  body[data-side='guide'] .guide {
+    --text: black;
+    --text-2: black;
+    --ink: black;
+    --outline: black;
+    --line: black;
+    --panel: white;
+    --paper: white;
+    --selected: white;
+    --guide: black;
+    --guide-text: black;
+    --guide-paper: black;
+
+    position: static;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+  }
+
+  .guide-panel,
+  .guide-steps {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .guide-head {
+    height: auto;
+    padding: 0 0 8px;
+  }
+
+  .guide-head h2 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .guide-head .btn,
+  .guide-foot,
+  .guide-body .btn {
+    display: none;
+  }
+
+  .guide-step {
+    break-inside: avoid;
+  }
+
+  .guide-toggle,
+  .is-open .guide-toggle {
+    grid-template-columns: 24px minmax(0, 1fr);
+    min-height: 0;
+    padding: 8px 0 4px;
+    outline: none;
+  }
+
+  .guide-body {
+    display: grid;
+    gap: 8px;
+    padding: 0 0 8px 36px;
+  }
+
+  /* a number to follow on paper, not what was done on the screen */
+  .guide-number,
+  .is-open .guide-number,
+  .is-done .guide-number {
+    height: 24px;
+    color: black;
+    background: none;
+    border: 1.5px solid black;
+  }
+
+  .is-done .guide-number > span {
+    display: block;
+  }
+
+  .guide-number .icon {
+    display: none;
+  }
+
+  .guide-nested path:not(.is-first) {
+    stroke-width: 1.5;
+  }
+}

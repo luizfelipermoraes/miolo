@@ -1,0 +1,59 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<dialog class="download" id="download" aria-labelledby="dl_title">
+  <button
+    type="button"
+    class="download-handle"
+    id="dl_close"
+    data-i18n-tooltip="dl_close"
+    aria-label="Fechar"
+  ></button>
+  <section>
+    <h2 class="t-title" id="dl_title" data-i18n="btn_generate">Baixar imposição</h2>
+    <p class="notice" id="dl_left_out" hidden>
+      <i data-icon="alert"></i>
+      <span></span>
+    </p>
+    <!-- form="bookbinder": settings like the ones in the inspector, saved with them -->
+    <fieldset id="dl_choice" aria-labelledby="dl_title">
+      <label class="check">
+        <input type="radio" name="print_file" value="both" form="bookbinder" checked />
+        <span data-i18n="gen_both">Livro inteiro e um PDF por caderno</span>
+      </label>
+      <label class="check">
+        <input type="radio" name="print_file" value="aggregated" form="bookbinder" />
+        <span data-i18n="gen_aggregated">Só o livro inteiro</span>
+      </label>
+      <label class="check">
+        <input type="radio" name="print_file" value="signatures" form="bookbinder" />
+        <span data-i18n="gen_signatures">Só os PDFs por caderno</span>
+      </label>
+    </fieldset>
+    <div id="dl_no_choice"><small class="t-2" id="dl_contents"></small></div>
+  </section>
+  <section>
+    <h3 class="t-group" data-i18n="dl_print_title">Na janela de impressão</h3>
+    <dl class="download-print">
+      <dt data-i18n="dl_paper">Papel</dt>
+      <dd id="dl_paper"></dd>
+      <dt data-i18n="printer_type">Impressão</dt>
+      <dd id="dl_sides"></dd>
+      <dt data-i18n="scaling">Escala</dt>
+      <dd data-i18n="dl_scale">100%, com “ajustar à página” desligado</dd>
+    </dl>
+  </section>
+  <footer>
+    <p class="field-error" id="dl_error" role="alert"></p>
+    <p class="download-done" id="dl_done" role="status"></p>
+    <button type="button" class="btn btn-secondary" id="dl_preview">
+      <i data-icon="eye"></i>
+      <span></span>
+    </button>
+    <button type="button" class="btn btn-primary" id="dl_save">
+      <i data-icon="download"></i>
+      <span></span>
+    </button>
+  </footer>
+</dialog>

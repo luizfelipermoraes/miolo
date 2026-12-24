@@ -1,25 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Source for AppIcon.icns: red bookcloth tile with the Bloco mark stamped in warm cream -->
+  <!-- Source for the three icons people can pick in Settings.
+       AppIcon.icns: tile #d6006c, mark #fff. AppIcon-black.icns: tile #17181a, mark #fff.
+       AppIcon-white.icns: tile #fff, mark #17181a. -->
   <defs>
-    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
-    <filter id="drop" x="-10%" y="-10%" width="120%" height="125%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="drop" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-opacity="0.3"/>
     </filter>
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3"/>
-      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0"/>
-      <feComposite in2="SourceGraphic" operator="in"/>
-    </filter>
-    <filter id="deboss" x="-10%" y="-10%" width="120%" height="120%">
-      <feOffset dy="4" in="SourceAlpha" result="o"/><feGaussianBlur stdDeviation="2" in="o" result="ob"/>
-      <feComposite in="SourceAlpha" in2="ob" operator="out" result="rim"/>
-      <feFlood flood-color="#3a0d0e" flood-opacity="0.45"/><feComposite in2="rim" operator="in" result="sh"/>
-      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge>
-    </filter>
-    <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b03a3a"/><stop offset="1" stop-color="#8a2527"/></linearGradient><linearGradient id="foil" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#e6d9c4"/><stop offset="0.45" stop-color="#dacbb4"/><stop offset="0.7" stop-color="#cdbca2"/><stop offset="1" stop-color="#e0d2bc"/></linearGradient><filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.25" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
   </defs>
-  <g filter="url(#drop)"><g clip-path="url(#tile)">
-<rect x="100" y="100" width="824" height="824" fill="url(#cloth)"/><rect x="100" y="100" width="824" height="824" fill="#000" filter="url(#weave)"/><path fill="url(#foil)" filter="url(#deboss)" transform="translate(512 520) scale(2.55) translate(-128 -128)" d="M159.09 176L53.09 176A7 7 0 0 1 53.09 162L159.09 162A7 7 0 0 1 159.09 176Z M53.09 206L159.09 206A7 7 0 0 1 159.09 220L53.09 220A7 7 0 0 1 53.09 206Z M53.09 162L53.09 176A15 15 0 0 0 53.09 206L53.09 220A29 29 0 0 1 53.09 162Z M159.09 132L53.09 132A7 7 0 0 1 53.09 118L159.09 118A7 7 0 0 1 159.09 132Z M53.09 162L159.09 162A7 7 0 0 1 159.09 176L53.09 176A7 7 0 0 1 53.09 162Z M53.09 118L53.09 132A15 15 0 0 0 53.09 162L53.09 176A29 29 0 0 1 53.09 118Z M159.09 88L53.09 88A7 7 0 0 1 53.09 74L159.09 74A7 7 0 0 1 159.09 88Z M53.09 118L159.09 118A7 7 0 0 1 159.09 132L53.09 132A7 7 0 0 1 53.09 118Z M53.09 74L53.09 88A15 15 0 0 0 53.09 118L53.09 132A29 29 0 0 1 53.09 74Z M30.14 164.72A7 7 0 0 1 30.14 173.28A29 29 0 0 1 34.2 169A29 29 0 0 1 30.14 164.72Z M30.14 120.72A7 7 0 0 1 30.14 129.28A29 29 0 0 1 34.2 125A29 29 0 0 1 30.14 120.72Z M38.59 77.89L109.51 36.94A7 7 0 0 1 116.51 49.06L45.59 90.01A7 7 0 0 1 38.59 77.89Z M113.01 36L224.91 36A7 7 0 0 1 224.91 50L113.01 50A7 7 0 0 1 113.01 36Z M228.41 49.06L162.59 87.06A7 7 0 0 1 155.59 74.94L221.41 36.94A7 7 0 0 1 228.41 49.06Z M231.91 43L231.91 175A7 7 0 0 1 217.91 175L217.91 43A7 7 0 0 1 231.91 43Z M228.41 181.06L162.59 219.06A7 7 0 0 1 155.59 206.94L221.41 168.94A7 7 0 0 1 228.41 181.06Z M166.09 81L166.09 213A7 7 0 0 1 152.09 213L152.09 81A7 7 0 0 1 166.09 81Z"/>  </g></g>
+  <path filter="url(#drop)" fill="#d6006c" d="M100 512C100 104.944 104.944 100 512 100C919.056 100 924 104.944 924 512C924 919.056 919.056 924 512 924C104.944 924 100 919.056 100 512Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M491.866 271.213L780.375 271.213A23.126 23.126 0 0 1 803.502 294.34L803.502 620.83A23.126 23.126 0 0 1 791.938 640.858L603.445 749.688A23.126 23.126 0 0 1 591.881 752.787L325.247 752.787A104.749 104.749 0 0 1 245.65 579.945A20.814 20.814 0 0 0 245.65 552.885A104.749 104.749 0 0 1 272.873 394.077L480.303 274.312A23.126 23.126 0 0 1 491.866 271.213ZM325.247 426.296L568.755 426.296L568.755 543.289L325.247 543.289A58.496 58.496 0 0 1 325.247 426.296ZM325.247 589.542L568.755 589.542L568.755 706.534L325.247 706.534A58.496 58.496 0 0 1 325.247 589.542ZM615.008 416.521L757.249 334.396L757.249 444.233L615.008 526.359ZM615.008 579.767L757.249 497.641L757.249 607.479L615.008 689.604Z"/>
 </svg>

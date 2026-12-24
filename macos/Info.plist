@@ -19,6 +19,8 @@
   <string>__VERSION__</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
+  <key>NSDockTilePlugIn</key>
+  <string>MioloDockTile.docktileplugin</string>
   <key>CFBundleDevelopmentRegion</key>
   <string>pt-BR</string>
   <key>LSApplicationCategoryType</key>

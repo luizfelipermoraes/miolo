@@ -1,0 +1,219 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2a2c2f" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Abra um PDF, confira as folhas e baixe a imposição pronta para imprimir, dobrar e encadernar."
+    />
+    <title>Miolo</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/miolo.svg" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+
+  <body data-state="empty" data-side="settings">
+    <input type="file" id="input_file" accept="application/pdf,.pdf" tabindex="-1" hidden />
+
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="Miolo" data-i18n-title="app_about">
+        <load src="src/html/logo.html" />
+      </a>
+      <div class="topbar-file">
+        <strong class="file-name" id="file_name"></strong>
+        <span class="t-2 file-meta" id="file_meta"></span>
+        <button type="button" class="btn btn-quiet" id="file_change" data-i18n="app_change">
+          Trocar
+        </button>
+        <button
+          type="button"
+          class="file-menu-button"
+          id="file_menu_button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="file_menu"
+          data-i18n-tooltip="app_file_menu"
+          aria-label="Arquivo e idioma"
+        >
+          <i data-icon="chevron-down"></i>
+        </button>
+      </div>
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="btn btn-quiet btn-icon when-loaded"
+          id="undo"
+          data-i18n-tooltip="app_undo"
+          data-i18n-title="app_undo"
+          aria-label="Desfazer"
+          title="Desfazer"
+          disabled
+        >
+          <i data-icon="undo"></i>
+        </button>
+        <button
+          type="button"
+          class="btn btn-quiet btn-icon when-loaded"
+          id="redo"
+          data-i18n-tooltip="app_redo"
+          data-i18n-title="app_redo"
+          aria-label="Refazer"
+          title="Refazer"
+          disabled
+        >
+          <i data-icon="redo"></i>
+        </button>
+        <div class="lang" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
+          <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button
+          type="button"
+          class="btn btn-quiet when-loaded"
+          id="guide_toggle"
+          aria-expanded="false"
+          aria-controls="guide"
+        >
+          <i data-icon="guide"></i>
+          <span id="guide_toggle_label" data-i18n="app_guide">Guia de impressão</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary when-loaded"
+          id="generate"
+          aria-haspopup="dialog"
+        >
+          <i data-icon="download"></i>
+          <span id="generate_label" data-i18n="app_download">Baixar imposição</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="file-menu" id="file_menu" hidden>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        id="file_menu_change"
+        data-i18n="app_change_pdf"
+      >
+        Trocar PDF
+      </button>
+      <div class="lang" role="group" data-i18n-tooltip="lang_label" aria-label="Idioma">
+        <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      </div>
+    </div>
+
+    <main class="stage" id="stage">
+      <p class="notice stage-error" id="file_error_loaded" role="alert" hidden>
+        <i data-icon="alert"></i>
+        <span></span>
+      </p>
+
+      <section class="start" id="dropzone">
+        <div class="start-pile" id="start_pile" aria-hidden="true"></div>
+        <div class="start-text">
+          <h1 class="start-title" data-i18n="drop_title">Solte seu PDF aqui</h1>
+          <button type="button" class="btn btn-primary" id="file_pick">
+            <i data-icon="upload"></i>
+            <span data-i18n="drop_button">Escolher PDF</span>
+          </button>
+          <p class="start-status" id="file_error" role="alert"></p>
+          <p class="start-privacy t-2">
+            <i data-icon="lock"></i>
+            <span data-i18n="privacy_note">Seu PDF não sai do seu computador</span>
+          </p>
+        </div>
+        <p class="credit t-caption t-2" data-i18n="credit">
+          Baseado no
+          <a href="https://github.com/momijizukamori/bookbinder-js">bookbinder-js</a>, de
+          momijizukamori e
+          <a href="https://github.com/momijizukamori/bookbinder-js/graphs/contributors"
+            >colaboradores</a
+          >, e no
+          <a href="http://quantumelephant.co.uk/bookbinder/bookbinder.html">Bookbinder</a> original.
+        </p>
+      </section>
+
+      <section class="book" id="book">
+        <div class="book-side">
+          <header class="book-head">
+            <h1 class="t-title" id="book_title" tabindex="-1"></h1>
+            <p class="t-2" id="book_meta"></p>
+          </header>
+          <div class="pile" id="pile"></div>
+          <div class="strip" id="strip"></div>
+        </div>
+        <section class="sheets" id="sheets"></section>
+      </section>
+    </main>
+
+    <aside
+      class="inspector"
+      id="inspector"
+      data-i18n-tooltip="settings_label"
+      aria-label="Configurações"
+    >
+      <button
+        type="button"
+        class="sheet-handle"
+        id="settings_handle"
+        data-i18n-tooltip="app_close_settings"
+        aria-label="Fechar ajustes"
+      ></button>
+      <form id="bookbinder" name="bookbinder">
+        <load src="src/html/presets.html" />
+        <load src="src/html/sig_format.html" />
+        <load src="src/html/printer.html" />
+        <load src="src/html/page_layout.html" />
+        <load src="src/html/file.html" />
+        <load src="src/html/crop_box.html" />
+      </form>
+      <button
+        type="button"
+        class="btn btn-primary sheet-done"
+        id="settings_done"
+        data-i18n="app_see_result"
+      >
+        Ver o resultado
+      </button>
+    </aside>
+
+    <aside
+      class="guide"
+      id="guide"
+      data-i18n-tooltip="app_guide"
+      aria-label="Guia de impressão"
+    ></aside>
+
+    <nav class="phonebar" data-i18n-tooltip="app_actions" aria-label="Ações">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        id="settings_open"
+        aria-controls="inspector"
+        aria-expanded="false"
+      >
+        <i data-icon="settings"></i>
+        <span data-i18n="go_settings">Ajustes</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="phone_generate" aria-haspopup="dialog">
+        <i data-icon="download"></i>
+        <span id="phone_generate_label" data-i18n="app_download_short">Baixar</span>
+      </button>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+
+    <load src="src/html/download.html" />
+    <load src="src/html/preview.html" />
+  </body>
+</html>

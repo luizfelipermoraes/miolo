@@ -1,0 +1,509 @@
+/* The sheets of a signature: where each one sits, its front and its back. */
+.sheets {
+  container: sheets / inline-size;
+  min-width: 0;
+}
+
+.sheets-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+
+.sheets-nav {
+  display: flex;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  gap: 10px;
+  align-items: center;
+  align-self: start;
+  margin-top: -6px;
+}
+
+.sheets-title,
+.sheets-about {
+  grid-column: 1;
+}
+
+.sheets-about {
+  display: flex;
+  position: relative;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.sheets-measures summary {
+  list-style: none;
+}
+
+.sheets-measures summary::-webkit-details-marker {
+  display: none;
+}
+
+.sheets-measures dl {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  width: max-content;
+  max-width: 100cqw;
+  padding: 16px;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+}
+
+.sheets-measures dl > div {
+  display: contents;
+}
+
+.sheets-measures dt {
+  color: var(--text-2);
+}
+
+.sheets-measures dd {
+  white-space: pre-line;
+}
+
+/* one sheet at a time, on a phone */
+.sheets-tabs,
+.sheets-stepper {
+  display: none;
+}
+
+.sheets-columns,
+.sheet {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(16px, 6.2cqw, 36px);
+}
+
+.sheets-columns {
+  margin: 12px 0 8px;
+}
+
+.sheets-columns span:first-child {
+  grid-column: 2;
+}
+
+.sheets-list {
+  display: grid;
+  gap: 12px;
+}
+
+.sheet-where {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end; /* next to the paper, as the drawing is */
+  align-self: start;
+  margin-top: 21px;
+}
+
+.sheet-where h3 {
+  font-size: inherit;
+}
+
+.sheet-position {
+  display: block;
+  margin-bottom: 6px;
+  fill: none;
+  stroke: var(--paper);
+}
+
+.sheet-position .is-pile {
+  fill: var(--paper);
+}
+
+.sheet-position .is-current {
+  stroke: var(--guide);
+}
+
+.sheet-side-title {
+  display: none;
+}
+
+/* The paper keeps its proportion, and a tall one still fits on the screen */
+.sheet-fit {
+  width: min(100%, calc((100dvh - 260px) * var(--ratio)));
+  min-width: min(100%, 160px);
+}
+
+/* the fold guides reach out where there is no line of numbers */
+.sheet-fit:not(:has(.sheet-numbers)) {
+  padding-bottom: 8px;
+}
+
+.sheet-paper {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  background: var(--paper);
+  outline: 1px solid var(--paper-edge);
+  isolation: isolate;
+}
+
+.sheet-page,
+.sheet-label {
+  position: absolute;
+}
+
+/* a page larger than its place is cut at the paper's edge, as in print; the folds reach out of it */
+.sheet-pages {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+/* the white of the page takes the colour of the paper */
+.sheet-page {
+  mix-blend-mode: multiply;
+}
+
+.sheet-page canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.sheet-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  fill: var(--ink);
+}
+
+/* hairlines would vanish at this size */
+.sheet-marks > * {
+  stroke: var(--ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.sheet-fold {
+  position: absolute;
+  right: -4px;
+  left: -4px;
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--guide-paper) 0 5px, transparent 5px 9px);
+}
+
+.sheet-fold.is-vertical {
+  top: -4px;
+  right: auto;
+  bottom: -4px;
+  width: 1px;
+  height: auto;
+  background: repeating-linear-gradient(to bottom, var(--guide-paper) 0 5px, transparent 5px 9px);
+}
+
+.sheet-numbers {
+  position: relative;
+  height: 20px;
+}
+
+.sheet-numbers span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* On the page itself: the number at its foot, "blank" in the middle */
+.sheet-label {
+  display: grid;
+  container-type: inline-size;
+  align-items: end;
+  justify-items: center;
+  color: var(--ink);
+}
+
+.sheet-number {
+  margin-bottom: 4%;
+  padding: 0 0.3em;
+  font-weight: 600;
+  font-size: clamp(8px, 16cqw, 16px);
+  line-height: 1.3;
+  background: var(--paper);
+  border-radius: 2px;
+}
+
+.sheet-number.is-mirrored {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.sheet-blank {
+  align-self: center;
+  font-size: clamp(9px, 14cqw, 13px);
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0.75;
+}
+
+@container (max-width: 34px) {
+  .sheet-blank {
+    display: none;
+  }
+}
+
+/* One sheet, front above back */
+.sheets.is-enlarged .sheets-columns,
+.sheets.is-enlarged .sheet:not(.is-current),
+.sheets.is-enlarged .sheet-where .link {
+  display: none;
+}
+
+.sheets.is-enlarged .sheet {
+  grid-template-columns: 84px minmax(0, 1fr);
+  margin-top: 16px;
+}
+
+.sheets.is-enlarged .sheet-where {
+  grid-row: 2;
+  margin-top: 0;
+}
+
+.sheets.is-enlarged .sheet-side-title {
+  display: block;
+  grid-column: 2;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.sheets.is-enlarged .sheet-side-title.is-back {
+  margin-top: 12px;
+}
+
+.sheets.is-enlarged .sheet-side {
+  grid-column: 2;
+}
+
+.sheets.is-enlarged .sheet-numbers {
+  height: 30px;
+  padding-top: 4px;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.sheets.is-enlarged .sheet-blank {
+  font-size: clamp(9px, 14cqw, 20px);
+}
+
+/* A sheet on its own has no place to show */
+.sheets.is-plain .sheet-where {
+  display: none;
+}
+
+.sheets.is-plain .sheet {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sheets.is-plain .sheet > * {
+  grid-column: 1;
+}
+
+/* two upright sheets fit side by side */
+@container sheets (min-width: 560px) {
+  .sheets.is-plain .sheet.is-upright {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .sheets.is-plain .sheet.is-upright > .is-front,
+  .sheets.is-plain .sheet.is-upright > .is-back {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .sheets.is-plain .sheet.is-upright > .sheet-side-title {
+    grid-row: 1;
+  }
+
+  .sheets.is-plain .sheet.is-upright > .is-back {
+    grid-column: 2;
+  }
+}
+
+@container sheets (max-width: 479px) {
+  .sheets-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sheets-columns span:first-child {
+    grid-column: 1;
+  }
+
+  .sheets-list {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 761px) {
+  @container sheets (max-width: 479px) {
+    .sheets:not(.is-enlarged) .sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sheets:not(.is-enlarged) .sheet-where {
+      flex-direction: row;
+      grid-column: 1 / 3;
+      gap: 12px;
+      align-items: center;
+      margin: 0 0 8px;
+    }
+
+    .sheets:not(.is-enlarged) .sheet-position {
+      margin: 0;
+    }
+  }
+}
+
+/* On a phone: the signature between its arrows, one sheet at a time, front above back */
+@media (max-width: 760px) {
+  .sheets {
+    display: grid;
+    grid-template-columns: var(--control) minmax(0, 1fr) var(--control);
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .sheets > *,
+  .sheets-about {
+    grid-column: 1 / -1;
+  }
+
+  .sheets-head,
+  .sheets-nav {
+    display: contents;
+  }
+
+  .sheets-title {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 16px;
+    line-height: 22px;
+    text-align: center;
+  }
+
+  .sheets-head:has(.sheets-nav[hidden]) .sheets-title {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .sheets-nav span {
+    grid-row: 2;
+    grid-column: 2;
+    color: var(--text-2);
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .sheets-nav button {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+
+  .sheets-nav button:last-child {
+    grid-column: 3;
+  }
+
+  .sheets-tabs {
+    display: grid;
+    margin-top: 12px;
+  }
+
+  /* "Folha 1" has to fit in a sixth of the screen */
+  .sheets-tabs:has(label:nth-child(5)) {
+    font-size: clamp(12px, 4vw, 14px);
+  }
+
+  .sheets-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .sheets-columns,
+  .sheet:not(.is-current),
+  .sheet-where h3,
+  .sheet-where .link {
+    display: none;
+  }
+
+  .sheets-list {
+    margin-top: 16px;
+  }
+
+  .sheet {
+    grid-template-columns: 102px minmax(0, 1fr);
+    row-gap: 8px;
+    column-gap: 16px;
+  }
+
+  .sheet-where {
+    grid-row: 1;
+    grid-column: 1;
+    margin-top: 26px;
+  }
+
+  .sheet-side-title {
+    display: block;
+    grid-column: 1;
+    font-weight: 600;
+  }
+
+  .sheet-side {
+    grid-column: 2;
+  }
+
+  .is-front {
+    grid-row: 1;
+  }
+
+  .is-back {
+    grid-row: 2;
+  }
+
+  .sheet-numbers {
+    height: 22px;
+  }
+
+  .sheets.is-plain .sheet {
+    row-gap: 0;
+    margin-top: 0;
+  }
+
+  .sheets.is-plain .sheet > * {
+    grid-row: auto;
+  }
+
+  .sheets-about {
+    order: 1;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .sheets-measures[open] {
+    flex-basis: 100%;
+  }
+
+  .sheets-measures dl {
+    position: static;
+    width: auto;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+
+  .sheets .link {
+    min-height: var(--control);
+    align-content: center;
+  }
+}

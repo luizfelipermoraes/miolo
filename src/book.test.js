@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 import { expect, describe, it } from 'vitest';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument, decodePDFRawStream } from '@cantoo/pdf-lib';
 import { Book } from './book';
 import { schema } from './models/configuration';
 
@@ -107,6 +107,49 @@ describe('Book model', () => {
     expect(book.cropbox.width).toBe(100);
     expect(book.cropbox.height).toBe(150);
   });
+
+  const layOut = async (settings, sizes) => {
+    const book = new Book(schema.parse(settings));
+    book.currentdoc = await PDFDocument.create();
+    sizes.forEach((size) => book.currentdoc.addPage(size));
+    book.fixBlankPages();
+    await book.createpages();
+    return book;
+  };
+
+  it('fits the largest page of the range, wherever a smaller one is', async () => {
+    const [a5, a6, a4] = [
+      [420, 595],
+      [298, 420],
+      [595, 842],
+    ];
+    const last = await layOut({}, [a5, a5, a5, a6]);
+    expect([last.cropbox.width, last.cropbox.height]).toEqual(a5);
+    const outside = await layOut({ pageRange: '1-3' }, [a5, a5, a5, a4]);
+    expect([outside.cropbox.width, outside.cropbox.height]).toEqual(a5);
+  });
+
+  it('turns pages towards the binding from the first one of the range', async () => {
+    // a turned page is drawn by an operator of its own: compare where the first two are drawn from
+    const origins = async (pageRange) => {
+      const book = await layOut(
+        { sourceRotation: 'in_binding', pageRange },
+        Array(8).fill([420, 595])
+      );
+      const drawn = await PDFDocument.load(await book.managedDoc.save());
+      return book.selectedPages.slice(0, 2).map((index) => {
+        const contents = drawn.getPage(index).node.Contents();
+        const streams = contents.asArray ? contents.asArray() : [contents];
+        const text = streams
+          .map((ref) => decodePDFRawStream(drawn.context.lookup(ref) ?? ref).decode())
+          .map((bytes) => new TextDecoder().decode(bytes))
+          .join(' ');
+        return text.match(/1 0 0 1 (\d+) (\d+) cm/).slice(1, 3);
+      });
+    };
+    expect(await origins('2-7')).toEqual(await origins('1-6'));
+  });
+
   // TODO test update
   // TODO test openPDF
   // TODO test createoutputfiles

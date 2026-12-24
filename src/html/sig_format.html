@@ -1,86 +1,116 @@
-<details class="panel" id="sig_format" open>
-  <summary><span data-i18n="sig_format_title">Encadernação</span></summary>
-  <div class="panel-body">
-    <div
-      class="choices"
-      role="radiogroup"
-      aria-label="Encadernação"
-      data-i18n-tooltip="sig_format_title"
-    >
-      <label class="choice" for="booklet">
-        <input type="radio" id="booklet" name="sig_format" value="booklet" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="booklet">Livreto</span>
-          <span class="choice-desc" data-i18n="booklet_desc"
-            >Um único caderno dobrado ao meio. Ideal para zines e grampo.</span
-          >
-        </span>
+<details class="set-section" id="set_binding" open>
+  <summary>
+    <h2 class="t-group" id="binding_label" data-i18n="sig_format_title">Encadernação</h2>
+    <span class="set-summary"></span>
+    <i data-icon="chevron-right"></i>
+  </summary>
+  <div class="set-body">
+    <div class="set-options" role="radiogroup" aria-labelledby="binding_label">
+      <label class="option">
+        <input type="radio" name="binding" value="booklet" />
+        <i data-icon="booklet"></i>
+        <span data-i18n="booklet">Livreto</span>
+        <i class="option-check" data-icon="check"></i>
       </label>
-
-      <label class="choice" for="standardsig">
-        <input type="radio" id="standardsig" name="sig_format" value="standardsig" checked />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="standard_sig">Cadernos</span>
-          <span class="choice-desc" data-i18n="standard_sig_desc"
-            >Vários cadernos do mesmo tamanho, costurados juntos.</span
-          >
-          <span class="choice-extra">
-            <span class="field-unit">
-              <input
-                type="number"
-                value="8"
-                min="1"
-                name="sig_length"
-                aria-describedby="sig_length_hint"
-              />
-              <span id="sig_length_hint" data-i18n="sig_length_tooltip">folhas por caderno</span>
-            </span>
-          </span>
-        </span>
+      <label class="option">
+        <input type="radio" name="binding" value="standardsig" checked />
+        <i data-icon="standardsig"></i>
+        <span data-i18n="standard_sig">Cadernos</span>
+        <i class="option-check" data-icon="check"></i>
       </label>
-
-      <label class="choice" for="customsig">
-        <input type="radio" id="customsig" name="sig_format" value="customsig" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="custom_sig">Cadernos personalizados</span>
-          <span class="choice-desc" data-i18n="custom_sig_desc"
-            >Você define quantas folhas vão em cada caderno.</span
-          >
-          <span class="choice-extra">
-            <input
-              type="text"
-              name="custom_sig"
-              placeholder="10, 10, 8"
-              aria-describedby="custom_sig_hint"
-            />
-            <small class="hint" id="custom_sig_hint" data-i18n="custom_sig_tooltip"
-              >Folhas por caderno, separadas por vírgula.</small
-            >
-          </span>
-        </span>
+      <label class="option">
+        <input type="radio" name="binding" value="customsig" />
+        <i data-icon="customsig"></i>
+        <span data-i18n="custom_sig">Cadernos personalizados</span>
+        <i class="option-check" data-icon="check"></i>
       </label>
-
-      <label class="choice" for="perfect">
-        <input type="radio" id="perfect" name="sig_format" value="perfect" />
-        <span class="choice-body">
-          <span class="choice-title" data-i18n="perfectbound">Lombada quadrada</span>
-          <span class="choice-desc" data-i18n="perfectbound_desc"
-            >Folhas soltas, coladas na lombada.</span
-          >
-        </span>
+      <label class="option">
+        <input type="radio" name="binding" value="perfect" />
+        <i data-icon="perfect"></i>
+        <span data-i18n="perfectbound">Lombada quadrada</span>
+        <i class="option-check" data-icon="check"></i>
+      </label>
+      <label class="option">
+        <input type="radio" name="binding" value="single" />
+        <i data-icon="single"></i>
+        <span data-i18n="wacky_small_layouts">Folha única: zines e miniaturas</span>
+        <i class="option-check" data-icon="check"></i>
       </label>
     </div>
 
-    <load src="src/html/wacky.html" />
+    <div class="row row-auto" data-when="standardsig">
+      <label class="row-label" for="sig_length" data-i18n="set_sig_length"
+        >Folhas por caderno</label
+      >
+      <span class="stepper">
+        <button type="button" data-step="-1" data-i18n-tooltip="set_less" aria-label="Diminuir">
+          <i data-icon="minus"></i>
+        </button>
+        <input type="number" id="sig_length" name="sig_length" min="1" max="99" value="4" />
+        <button type="button" data-step="1" data-i18n-tooltip="set_more" aria-label="Aumentar">
+          <i data-icon="plus"></i>
+        </button>
+      </span>
+    </div>
 
-    <details class="note">
-      <summary data-i18n="calc_sig_lengths_title">Como contar folhas por caderno</summary>
-      <p data-i18n="calc_sig_lengths_p">
-        O tamanho de um caderno é o número de folhas inteiras de papel que ele leva. No fólio, cada
-        folha tem uma dobra, então você perfura tantas dobras quantas forem as folhas. No quarto,
-        são duas dobras por folha; no oitavo, quatro; no 16º, oito. Calcule o tamanho dos cadernos
-        com isso em mente.
-      </p>
+    <div class="set-field" data-when="customsig">
+      <div class="row">
+        <label class="row-label" for="custom_sig" data-i18n="set_custom_sig">Folhas em cada</label>
+        <input
+          type="text"
+          class="input"
+          id="custom_sig"
+          name="custom_sig"
+          autocomplete="off"
+          aria-describedby="custom_sig_note"
+        />
+      </div>
+      <p class="set-note" id="custom_sig_note" role="status" hidden></p>
+      <button type="button" class="btn btn-primary" id="custom_sig_fix" hidden>
+        <i data-icon="plus"></i>
+        <span></span>
+      </button>
+    </div>
+
+    <p class="notice" id="booklet_notice" role="status" hidden>
+      <i data-icon="alert"></i>
+      <span></span>
+    </p>
+
+    <div class="row" data-when="folded">
+      <span class="row-label" id="per_face_label">
+        <span class="set-wide" data-i18n="set_per_face">Páginas por face</span>
+        <span class="set-narrow" data-i18n="set_per_face_short">Por face</span>
+      </span>
+      <div class="segments" role="radiogroup" aria-labelledby="per_face_label">
+        <label
+          ><input type="radio" name="pagelayout" value="folio" checked /><span
+            ><i data-icon="face-2"></i>2</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="pagelayout" value="quarto" /><span
+            ><i data-icon="face-4"></i>4</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="pagelayout" value="octavo" /><span
+            ><i data-icon="face-8"></i>8</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="pagelayout" value="sextodecimo" /><span
+            ><i data-icon="face-16"></i>16</span
+          ></label
+        >
+      </div>
+    </div>
+
+    <details class="set-help" data-when="folds">
+      <summary><span class="link" id="fold_title"></span></summary>
+      <ol id="fold_steps"></ol>
     </details>
+
+    <load src="src/html/wacky.html" />
   </div>
 </details>
