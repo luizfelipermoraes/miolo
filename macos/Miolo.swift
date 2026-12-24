@@ -86,7 +86,7 @@ func nativeChromeScript() -> String {
   // :root raises specificity: this runs before the page's own stylesheet, which would otherwise win.
   style.textContent = `
     :root .brand, :root .topbar .lang, :root .file-menu .lang, :root .credit { display: none; }
-    :root .topbar { padding-left: 84px; }
+    :root .topbar { padding-left: 96px; }
     :root .topbar-file::before { display: none; }
   `;
   document.documentElement.append(style);
@@ -108,7 +108,7 @@ let deskColor = NSColor(name: nil) { appearance in
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate,
-  WKScriptMessageHandler
+  WKScriptMessageHandler, NSWindowDelegate
 {
   var window: NSWindow!
   var webView: AppWebView!
@@ -150,6 +150,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     window.title = "Miolo"
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
+    window.toolbarStyle = .unified
+    window.toolbar = NSToolbar()
+    window.delegate = self
     window.backgroundColor = deskColor
     window.minSize = NSSize(width: 420, height: 560)
     window.contentView = webView
@@ -168,6 +171,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
   // MARK: Window controls over the page
+
+  // The empty toolbar makes the title bar as tall as the page's header, which centers the window
+  // buttons on it. In full screen it would cover the page instead.
+  func windowWillEnterFullScreen(_ notification: Notification) { window.toolbar = nil }
+  func windowWillExitFullScreen(_ notification: Notification) { window.toolbar = NSToolbar() }
 
   func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
     guard message.body as? String == "double-click" else {

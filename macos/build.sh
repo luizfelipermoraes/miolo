@@ -19,8 +19,11 @@ cp macos/DockTile-Info.plist "$PLUGIN/Contents/Info.plist"
 
 # One binary for both Apple silicon and Intel Macs
 for arch in arm64 x86_64; do
-  swiftc -O -swift-version 5 -target "$arch-apple-macos12" macos/Miolo.swift -o "macos/build/Miolo-$arch"
-  swiftc -O -swift-version 5 -target "$arch-apple-macos12" -module-name MioloDockTile -emit-library \
+  # Recent Command Line Tools ship Swift's back-deployment libraries for arm64 only. Nothing here
+  # needs them: macOS 12 already has the whole runtime the app uses.
+  [ $arch = x86_64 ] && compat="-runtime-compatibility-version none" || compat=""
+  swiftc -O -swift-version 5 -target "$arch-apple-macos12" $compat macos/Miolo.swift -o "macos/build/Miolo-$arch"
+  swiftc -O -swift-version 5 -target "$arch-apple-macos12" $compat -module-name MioloDockTile -emit-library \
     macos/DockTile.swift -o "macos/build/DockTile-$arch"
 done
 lipo -create macos/build/Miolo-arm64 macos/build/Miolo-x86_64 -output "$APP/Contents/MacOS/Miolo"

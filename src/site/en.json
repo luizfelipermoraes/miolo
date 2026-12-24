@@ -45,7 +45,7 @@
   "web_open": "Open Miolo",
   "web_note": "The browser keeps your settings for next time.",
   "mac_title": "On the Mac",
-  "mac_text": "The download is 2.3 MB, and after that the app opens without internet. The PDFs go to the folder you choose.",
+  "mac_text": "The download is 3 MB, and after that the app opens without internet. The PDFs go to the folder you choose.",
   "mac_note": "macOS&nbsp;12 or later. The app doesn’t have an Apple certificate yet, so the Mac warns you the first time. Close the warning, open System Settings (System Preferences on macOS&nbsp;12), go to Privacy &amp; Security and click Open&nbsp;Anyway.",
   "credit": "Made by Felipe Moraes from <a href=\"https://github.com/momijizukamori/bookbinder-js\">bookbinder-js</a>, by momijizukamori and <a href=\"https://github.com/momijizukamori/bookbinder-js/graphs/contributors\">contributors</a>, which grew out of the original <a href=\"http://quantumelephant.co.uk/bookbinder/bookbinder.html\">Bookbinder</a>. The imposition logic comes from that work.",
   "source": "Source on GitHub",

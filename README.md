@@ -45,13 +45,13 @@ Miolo é o bloco de páginas do livro antes da capa. Para chegar nele, as págin
 
 ## Instalar no Mac
 
-1. Baixe o [**Miolo.dmg**](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg) (cerca de 2 MB).
+1. Baixe o [**Miolo.dmg**](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg) (cerca de 3 MB).
 2. Abra o arquivo e arraste o Miolo para a pasta Aplicativos.
 3. Na primeira vez, o macOS avisa que não conseguiu verificar o app. Feche o aviso, abra **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**, ao lado do nome do Miolo.
 
 O aviso aparece porque o app ainda não é assinado com um certificado de desenvolvedor da Apple. Isso só é preciso uma vez.
 
-Funciona em Macs com Apple silicon e Intel, no macOS 12 ou mais novo. Em **Miolo → Ajustes** (⌘,) dá para escolher o idioma, o tema, onde salvar os arquivos e se eles abrem ao terminar.
+Funciona em Macs com Apple silicon e Intel, no macOS 12 ou mais novo. Em **Miolo → Ajustes** (⌘,) dá para escolher o idioma, o tema, a cor do ícone, onde salvar os arquivos e se eles abrem ao terminar.
 
 ## Desenvolvimento
 
