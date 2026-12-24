@@ -1,7 +1,7 @@
 services:
   miolo-app:
     # environment:
-    #   BASE: '/miolo/' <-- is default in vite.config.js
+    #   BASE: '/' <-- is default in vite.config.js
     image: node:24
     volumes:
       - .:/app

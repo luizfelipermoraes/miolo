@@ -27,7 +27,7 @@ Precisa do [Node.js](https://nodejs.org) 18 ou mais novo e do [git](https://git-
    npm run dev
    ```
 
-3. Abra http://localhost:5173/miolo/. O app recarrega sozinho a cada mudança.
+3. Abra http://localhost:5173/. O app recarrega sozinho a cada mudança.
 
 Para o app para Mac, veja [App para Mac](README.md#app-para-mac) no README.
 
@@ -71,19 +71,14 @@ Para adicionar um caso:
 
 - **`main`**: sempre igual ao que está publicado.
 - **Branches curtos** (`feat/…`, `fix/…`), apagados depois de entrar no `main`.
-- **`gh-pages`**: o site gerado. Não edite à mão.
+- **`gh-pages`**: só a página que leva do endereço antigo, no GitHub Pages, para o novo. Não mude nem apague.
 
 ### Publicar o site
 
-O workflow [`pages.yml`](.github/workflows/pages.yml) publica o site no `gh-pages` a cada push no `main`, quando as Actions estão ativadas. Para publicar à mão:
+O site fica na Cloudflare, em https://miolo.flabs.workers.dev/, com a configuração do [`wrangler.jsonc`](wrangler.jsonc). Com o Wrangler conectado à conta (`npx wrangler login`):
 
 ```bash
-npm run build
-git worktree add ../miolo-pages gh-pages
-git -C ../miolo-pages rm -rq .
-cp -R dist/. ../miolo-pages/ && touch ../miolo-pages/.nojekyll
-git -C ../miolo-pages add -A && git -C ../miolo-pages commit -m "Publica o site"
-git -C ../miolo-pages push origin gh-pages && git worktree remove ../miolo-pages
+npm run build && npx wrangler deploy
 ```
 
 ### Lançar uma versão

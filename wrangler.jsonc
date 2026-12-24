@@ -1,0 +1,8 @@
+{
+  "name": "miolo",
+  // Conta pessoal do Felipe. Fixada aqui para nunca subir em outra.
+  "account_id": "ea9137c2d863af444e7b7d998295e1e1",
+  "compatibility_date": "2026-12-24",
+  // Só arquivos: nenhum código roda no servidor. Subir com: npm run build && npx wrangler deploy
+  "assets": { "directory": "./dist" },
+}

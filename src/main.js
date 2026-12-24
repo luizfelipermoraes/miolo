@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import './utils/moved.js'; // first: it brings the saved language
 import { Book } from './book.js';
 import { i18n } from './i18n.js';
 import { bookView } from './ui/bookView.js';

@@ -8,7 +8,7 @@
 **Imposição de páginas para encadernação artesanal.**
 Envie um PDF, escolha o formato e baixe as folhas prontas para imprimir, dobrar e costurar.
 
-[![Abrir no navegador](https://img.shields.io/badge/abrir_no_navegador-17181A?style=for-the-badge)](https://luizfelipermoraes.github.io/miolo/app/)
+[![Abrir no navegador](https://img.shields.io/badge/abrir_no_navegador-17181A?style=for-the-badge)](https://miolo.flabs.workers.dev/app/)
 [![Baixar para Mac](https://img.shields.io/badge/baixar_para_Mac-17181A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg)
 
 [![Versão](https://img.shields.io/github/v/release/luizfelipermoraes/miolo?label=vers%C3%A3o&color=17181A)](https://github.com/luizfelipermoraes/miolo/releases/latest)
@@ -64,18 +64,18 @@ npm install
 npm run dev
 ```
 
-A página de apresentação abre em http://localhost:5173/miolo/ e o app em http://localhost:5173/miolo/app/. As duas recarregam sozinhas a cada mudança.
+A página de apresentação abre em http://localhost:5173/ e o app em http://localhost:5173/app/. As duas recarregam sozinhas a cada mudança.
 
-| Comando             | O que faz                                            |
-| ------------------- | ---------------------------------------------------- |
-| `npm run dev`       | Servidor de desenvolvimento                          |
-| `npm run build`     | Gera o site na pasta `dist`                          |
-| `npm run preview`   | Serve a pasta `dist` em http://localhost:4173/miolo/ |
-| `npm run test`      | Todos os testes, refeitos a cada mudança             |
-| `npm run test:unit` | Só os testes rápidos, de `src`                       |
-| `npm run test:pdf`  | Só os testes que comparam PDFs gerados, mais lentos  |
-| `npm run lint`      | Confere o código com o ESLint                        |
-| `npm run prettier`  | Confere a formatação com o Prettier                  |
+| Comando             | O que faz                                           |
+| ------------------- | --------------------------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento                         |
+| `npm run build`     | Gera o site na pasta `dist`                         |
+| `npm run preview`   | Serve a pasta `dist` em http://localhost:4173/      |
+| `npm run test`      | Todos os testes, refeitos a cada mudança            |
+| `npm run test:unit` | Só os testes rápidos, de `src`                      |
+| `npm run test:pdf`  | Só os testes que comparam PDFs gerados, mais lentos |
+| `npm run lint`      | Confere o código com o ESLint                       |
+| `npm run prettier`  | Confere a formatação com o Prettier                 |
 
 ### App para Mac
 
@@ -126,7 +126,7 @@ O nome e a marca Miolo são só deste fork. O Miolo não é a versão oficial do
 
 Miolo imposes PDF pages for hand bookbinding: upload a PDF, pick a format and download sheets ready to print, fold and sew. Everything runs on your computer and the PDF is never uploaded. The interface is available in Portuguese and English.
 
-- **Use it in the browser:** [luizfelipermoraes.github.io/miolo/app](https://luizfelipermoraes.github.io/miolo/app/)
+- **Use it in the browser:** [miolo.flabs.workers.dev/app](https://miolo.flabs.workers.dev/app/)
 - **Download for Mac:** [Miolo.dmg](https://github.com/luizfelipermoraes/miolo/releases/latest/download/Miolo.dmg). Drag it to Applications. The first time, macOS can't verify the app: open **System Settings → Privacy & Security** and click **Open Anyway**. Apple silicon and Intel, macOS 12 or later.
 
 Formats include booklets, signatures of equal or custom sizes, perfect binding and single-sheet zines, folded as folio, quarto, octavo or sextodecimo, on 57 paper sizes or a custom one. Miolo is a fork of [bookbinder-js](https://github.com/momijizukamori/bookbinder-js), licensed under the [MPL 2.0](LICENSE). See the [contributing guide](CONTRIBUTING.md) to get involved.
