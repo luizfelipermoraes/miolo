@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Miolo</title>
+    <link rel="canonical" href="https://miolo.flabs.workers.dev/" />
+    <script>
+      // O Miolo saiu do GitHub Pages. Esta página leva para o endereço novo e manda junto, no link, as
+      // predefinições, os ajustes e o idioma salvos neste navegador (quem recebe é src/utils/moved.js).
+      (() => {
+        const saved = {};
+        try {
+          for (const key of ['bookbinderPresets', 'bookbinderSettings', 'bookbinder_lang']) {
+            const value = localStorage.getItem(key);
+            if (value) saved[key] = value;
+          }
+        } catch {
+          // navegador sem armazenamento: não há o que levar
+        }
+        const usedApp = saved.bookbinderPresets || saved.bookbinderSettings;
+        const path = usedApp || /\/app(\/|$)/.test(location.pathname) ? 'app/' : '';
+        const hash = usedApp ? '#moved=' + encodeURIComponent(JSON.stringify(saved)) : location.hash;
+        location.replace('https://miolo.flabs.workers.dev/' + path + location.search + hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>O Miolo agora fica em <a href="https://miolo.flabs.workers.dev/">miolo.flabs.workers.dev</a>.</p>
+    <p lang="en">Miolo has moved to <a href="https://miolo.flabs.workers.dev/">miolo.flabs.workers.dev</a>.</p>
+  </body>
+</html>
